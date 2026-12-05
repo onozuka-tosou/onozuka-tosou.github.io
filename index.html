@@ -1515,54 +1515,6 @@
         var statusChips = chipGroup("工事の状態", STATUSES, f.status, "status-val");
         var sourceChips = chipGroup("依頼元", SOURCES, kind, "source-val");
         var html = '<form id="site-form" novalidate><div class="form-grid">';
-        if (isNew) {
-          var ns = newSitePhotos || (newSitePhotos = freshNewSitePhotos());
-          html += '<h4 class="form-section-title">写真（あれば）</h4>';
-          html +=
-            '<p style="margin:0;color:var(--dim);font-size:0.9rem">現場を追加する前に、写真をえらんでおけます。下の「この内容で現場を追加」を押すと、写真もいっしょに登録されます（' +
-            MAX_PHOTOS +
-            "枚まで）。写真はあとからでも追加できます。</p>";
-          html +=
-            "<div>" +
-            '<label class="upload-drop" for="ns-photo-file">' +
-            icon("camera", 40) +
-            '<span class="big" id="ns-drop-big">' +
-            (ns.files.length
-              ? "写真を選び直す（いま" + ns.files.length + "枚えらんでいます）"
-              : "ここをタップして写真をえらぶ") +
-            "</span>" +
-            '<span class="small">スマホではカメラで撮ることもできます。何枚でもまとめて選べます</span></label>' +
-            '<input id="ns-photo-file" type="file" multiple accept="image/jpeg,image/png,image/webp" ' +
-            'aria-label="現場と一緒に登録する写真" class="sr-only">' +
-            '<div id="ns-photo-previews">' +
-            previewsHtml(ns.previewUrls, "ns-remove") +
-            "</div>" +
-            '<p id="ns-photo-note" role="status" style="font-weight:700;margin:0.5rem 0 0">' +
-            esc(ns.note || "") +
-            "</p></div>";
-          html += '<div class="form-grid two">';
-          html += fieldHtml(
-            "撮影日",
-            '<input class="input" type="date" id="ns-photo-date" aria-label="写真の撮影日" value="' +
-              esc(ns.takenOn) + '">'
-          );
-          html += fieldHtml(
-            "記録者",
-            '<input class="input" id="ns-photo-recorder" value="' +
-              esc(ns.recorder) + '" placeholder="例：小野塚">',
-            "記録した人の名前"
-          );
-          html += "</div>";
-          html +=
-            '<div class="field"><span class="field-label">写真の区分</span>' +
-            chipGroup("写真の区分", STAGES, ns.stage, "ns-stage") +
-            "</div>";
-          html += fieldHtml(
-            "写真のコメント",
-            '<textarea class="input" id="ns-photo-comment" rows="2" placeholder="例：工事前の外観。南面にひび割れあり。">' +
-              esc(ns.comment) + "</textarea>"
-          );
-        }
         html += '<h4 class="form-section-title">お客様の情報</h4>';
         html += fieldHtml(
           "現場名（必須）",
@@ -1650,6 +1602,54 @@
           '<textarea class="input" name="notes" rows="3" placeholder="建物の状態、色の希望、注意事項など">' +
             esc(f.notes) + "</textarea>"
         );
+        if (isNew) {
+          var ns = newSitePhotos || (newSitePhotos = freshNewSitePhotos());
+          html += '<h4 class="form-section-title">写真（あれば）</h4>';
+          html +=
+            '<p style="margin:0;color:var(--dim);font-size:0.9rem">現場を追加する前に、写真をえらんでおけます。下の「この内容で現場を追加」を押すと、写真もいっしょに登録されます（' +
+            MAX_PHOTOS +
+            "枚まで）。写真はあとからでも追加できます。</p>";
+          html +=
+            "<div>" +
+            '<label class="upload-drop" for="ns-photo-file">' +
+            icon("camera", 40) +
+            '<span class="big" id="ns-drop-big">' +
+            (ns.files.length
+              ? "写真を選び直す（いま" + ns.files.length + "枚えらんでいます）"
+              : "ここをタップして写真をえらぶ") +
+            "</span>" +
+            '<span class="small">スマホではカメラで撮ることもできます。何枚でもまとめて選べます</span></label>' +
+            '<input id="ns-photo-file" type="file" multiple accept="image/jpeg,image/png,image/webp" ' +
+            'aria-label="現場と一緒に登録する写真" class="sr-only">' +
+            '<div id="ns-photo-previews">' +
+            previewsHtml(ns.previewUrls, "ns-remove") +
+            "</div>" +
+            '<p id="ns-photo-note" role="status" style="font-weight:700;margin:0.5rem 0 0">' +
+            esc(ns.note || "") +
+            "</p></div>";
+          html += '<div class="form-grid two">';
+          html += fieldHtml(
+            "撮影日",
+            '<input class="input" type="date" id="ns-photo-date" aria-label="写真の撮影日" value="' +
+              esc(ns.takenOn) + '">'
+          );
+          html += fieldHtml(
+            "記録者",
+            '<input class="input" id="ns-photo-recorder" value="' +
+              esc(ns.recorder) + '" placeholder="例：小野塚">',
+            "記録した人の名前"
+          );
+          html += "</div>";
+          html +=
+            '<div class="field"><span class="field-label">写真の区分</span>' +
+            chipGroup("写真の区分", STAGES, ns.stage, "ns-stage") +
+            "</div>";
+          html += fieldHtml(
+            "写真のコメント",
+            '<textarea class="input" id="ns-photo-comment" rows="2" placeholder="例：工事前の外観。南面にひび割れあり。">' +
+              esc(ns.comment) + "</textarea>"
+          );
+        }
         html +=
           '<p class="err" id="site-form-error" role="alert" hidden></p>' +
           '<div class="btn-row">' +
