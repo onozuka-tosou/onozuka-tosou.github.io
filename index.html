@@ -558,6 +558,7 @@
       var STATUSES = ["相談中", "見積り中", "施工中", "完了"];
       var SOURCES = ["個人", "企業"];
       var STAGES = ["施工前", "施工中", "施工後", "その他"];
+      var MAX_PHOTOS = 10; // 写真は1つの現場に10枚まで
 
       /* 旧データの「不動産屋」は「企業」として扱う */
       function sourceKind(source) {
@@ -1126,6 +1127,9 @@
           },
           addPhoto: function (siteId, data) {
             if (!findSite(siteId)) throw new Error("現場が見つかりませんでした");
+            if (photosOf(siteId).length >= MAX_PHOTOS) {
+              throw new Error("写真は1つの現場に" + MAX_PHOTOS + "枚までです");
+            }
             var allowed = ["image/jpeg", "image/png", "image/webp"];
             if (allowed.indexOf(data.image.mimeType) === -1) {
               throw new Error("対応していない画像形式です（JPEG / PNG / WebP のみ）");
@@ -1712,7 +1716,7 @@
         if (site.client_name) parts.push("お客様：" + site.client_name);
         if (site.work_type) parts.push("工事内容：" + site.work_type);
         if (site.address) parts.push("住所：" + site.address);
-        parts.push("写真 " + (site.photo_count || 0) + " 枚");
+        parts.push("写真 " + (site.photo_count || 0) + " 枚（" + MAX_PHOTOS + "枚まで）");
         return (
           '<div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.75rem;font-size:0.9rem;line-height:1.6">' +
           parts.map(function (p) { return "<div>" + esc(p) + "</div>"; }).join("") +
@@ -1905,6 +1909,14 @@
           }
           if (!takenOn) {
             q.error = "撮影日を選んでください";
+            paintQuickUpload(sites);
+            return;
+          }
+          var selSite = sites.find(function (s) { return s.id === q.siteId; });
+          if (selSite && (selSite.photo_count || 0) >= MAX_PHOTOS) {
+            q.error =
+              "この現場の写真は" + MAX_PHOTOS +
+              "枚までです。これ以上は登録できません。";
             paintQuickUpload(sites);
             return;
           }
@@ -2137,7 +2149,7 @@
         return pairs;
       }
 
-      function baCellHtml(p, kind) {
+      function baCellHtml(p, kind, canAdd) {
         var label = kind === "before" ? "工事の前" : "工事の後";
         var html =
           '<figure class="ba-cell"><span class="ba-tag ' + kind + '">' +
@@ -2155,24 +2167,50 @@
           html +=
             '<div class="ba-none">写真なし</div>' +
             "<figcaption>まだ写真がありません</figcaption>";
+          if (canAdd) {
+            html +=
+              '<div style="padding:0 0.6rem 0.75rem">' +
+              '<button type="button" class="btn-primary" style="width:100%" data-ba-add="' +
+              (kind === "before" ? "施工前" : "施工後") +
+              '">この写真を登録する</button></div>';
+          }
         }
         return html + "</figure>";
       }
 
-      function baSectionHtml(photos) {
+      function baSectionHtml(photos, completed, full) {
         var pairs = baPairs(photos);
+        var canAdd = completed && !full;
         var html =
-          '<section class="section"><h3 class="section-title">' +
+          (completed
+            ? '<section class="section" style="background:var(--surface);border:2px solid var(--accent);border-radius:var(--radius);padding:1rem">'
+            : '<section class="section">') +
+          '<h3 class="section-title">' +
           icon("camera", 24) + "工事の前と後（ビフォーアフター）</h3>";
+        if (completed) {
+          html +=
+            '<p style="margin:0 0 1rem;font-weight:600">工事が終わった現場です。工事の前（施工前）と工事の後（施工後）の写真を、ここで並べて見比べられます。' +
+            (full
+              ? "写真は" + MAX_PHOTOS + "枚まで登録されています。"
+              : "写真がない場所の「写真を登録する」ボタンから、そのまま写真を登録できます。") +
+            "</p>";
+        }
         if (pairs.length === 0) {
           html +=
             '<p class="empty-box" style="padding:2rem 1rem;color:var(--dim)">「施工前」と「施工後」の写真を入れると、ここで並べて見比べられます。</p>';
+          if (canAdd) {
+            html +=
+              '<div class="btn-row" style="margin-top:1rem">' +
+              '<button type="button" class="btn-primary" data-ba-add="施工前">工事の前（施工前）の写真を登録</button>' +
+              '<button type="button" class="btn-primary" data-ba-add="施工後">工事の後（施工後）の写真を登録</button>' +
+              "</div>";
+          }
         } else {
           pairs.forEach(function (pr) {
             html +=
               '<div class="ba-pair">' +
-              baCellHtml(pr.before, "before") +
-              baCellHtml(pr.after, "after") +
+              baCellHtml(pr.before, "before", canAdd) +
+              baCellHtml(pr.after, "after", canAdd) +
               "</div>";
           });
         }
@@ -2496,6 +2534,13 @@
             "</section>";
         }
 
+        /* --- before / after（完了した現場では、情報のすぐ下に出して分かりやすくする） --- */
+        var isCompleted = site.status === "完了";
+        var photoFull = photos.length >= MAX_PHOTOS;
+        if (isCompleted) {
+          html += baSectionHtml(photos, true, photoFull);
+        }
+
         /* --- estimates (社長専用・合言葉ロック) --- */
         html += '<section class="section">';
         if (!estUnlocked) {
@@ -2527,15 +2572,25 @@
         }
         html += "</section>";
 
-        /* --- before / after --- */
-        html += baSectionHtml(photos);
+        /* --- before / after（完了した現場では上で表示済み） --- */
+        if (!isCompleted) html += baSectionHtml(photos, false, photoFull);
 
         /* --- photo upload --- */
         var up = st.upload;
         html +=
           '<section class="section"><h3 class="section-title">' +
-          icon("camera", 24) + "写真を追加する</h3>" +
-          '<div class="card"><form id="upload-form" novalidate>' +
+          icon("camera", 24) + "写真を追加する</h3>";
+        if (photoFull) {
+          html +=
+            '<div class="card"><p style="margin:0;font-weight:600">写真は1つの現場に' +
+            MAX_PHOTOS + "枚までです（いま" + photos.length +
+            "枚）。新しい写真を入れるには、下の「写真記録」から不要な写真を削除してください。</p></div></section>";
+        } else {
+          html +=
+            '<div class="card"><p style="margin:0 0 1rem;color:var(--dim);font-size:0.9rem">写真は1つの現場に' +
+            MAX_PHOTOS + "枚まで登録できます。いま" + photos.length +
+            "枚登録されています（あと" + (MAX_PHOTOS - photos.length) + "枚）。</p>" +
+            '<form id="upload-form" novalidate>' +
           '<p class="step-label"><span class="step-num">1</span>写真をえらぶ</p>' +
           '<label class="upload-drop" for="photo-file">' +
           icon("camera", 40) +
@@ -2581,12 +2636,13 @@
           (up.busy ? " disabled" : "") + ">" +
           icon("camera", 22) + (up.busy ? "記録中…" : "この写真を記録する") +
           "</button></form></div></section>";
+        }
 
         /* --- photo records --- */
         html +=
           '<section class="section"><h3 class="section-title">写真記録 ' +
           '<span class="num" style="font-size:1rem;color:var(--dim)">' +
-          photos.length + " 枚</span></h3>";
+          photos.length + " 枚（" + MAX_PHOTOS + "枚まで）</span></h3>";
         if (photos.length === 0) {
           html +=
             '<p class="empty-box" style="padding:2rem 1rem;color:var(--dim)">まだ写真がありません。上の「写真を追加する」から、今日の現場写真を記録してください。</p>';
@@ -2922,10 +2978,21 @@
           }
         }
 
+        /* before/after の空き場所から写真を登録する */
+        app.querySelectorAll("[data-ba-add]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            st.upload.stage = btn.getAttribute("data-ba-add");
+            st.upload.error = "";
+            paintDetail();
+            var form = document.getElementById("upload-form");
+            if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+
         /* upload */
         var up = st.upload;
         var fileInput = document.getElementById("photo-file");
-        fileInput.addEventListener("change", function () {
+        if (fileInput) fileInput.addEventListener("change", function () {
           var file = fileInput.files && fileInput.files[0];
           up.error = "";
           if (up.previewUrl) {
@@ -2951,7 +3018,7 @@
           paintDetail();
         });
         var upForm = document.getElementById("upload-form");
-        upForm.querySelectorAll("[data-up-stage]").forEach(function (btn) {
+        if (upForm) upForm.querySelectorAll("[data-up-stage]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             up.stage = btn.getAttribute("data-up-stage");
             upForm.querySelectorAll("[data-up-stage]").forEach(function (b) {
@@ -2959,7 +3026,7 @@
             });
           });
         });
-        upForm.addEventListener("submit", function (ev) {
+        if (upForm) upForm.addEventListener("submit", function (ev) {
           ev.preventDefault();
           var file = up.file;
           var takenOn = document.getElementById("up-date").value;
@@ -2975,6 +3042,11 @@
           }
           if (!takenOn) {
             up.error = "撮影日を選んでください";
+            paintDetail();
+            return;
+          }
+          if ((st.data.photos || []).length >= MAX_PHOTOS) {
+            up.error = "写真は1つの現場に" + MAX_PHOTOS + "枚までです";
             paintDetail();
             return;
           }
