@@ -1485,11 +1485,84 @@
 
       /* ---------- site form (create / edit) ---------- */
 
+      /* 新規追加のときに、現場と一緒に登録する写真の控え。
+         現場を追加する前に写真を選んでおき、追加と同時に保存する。 */
+      var newSitePhotos = null;
+
+      function freshNewSitePhotos() {
+        return {
+          files: [],
+          previewUrls: [],
+          takenOn: todayStr(),
+          stage: "施工前",
+          comment: "",
+          recorder: loadRecorder(),
+          note: "",
+        };
+      }
+
+      function clearNewSitePhotos() {
+        if (newSitePhotos) {
+          newSitePhotos.previewUrls.forEach(function (u) {
+            URL.revokeObjectURL(u);
+          });
+        }
+        newSitePhotos = null;
+      }
+
       function siteFormHtml(f, isNew) {
         var kind = sourceKind(f.source);
         var statusChips = chipGroup("工事の状態", STATUSES, f.status, "status-val");
         var sourceChips = chipGroup("依頼元", SOURCES, kind, "source-val");
         var html = '<form id="site-form" novalidate><div class="form-grid">';
+        if (isNew) {
+          var ns = newSitePhotos || (newSitePhotos = freshNewSitePhotos());
+          html += '<h4 class="form-section-title">写真（あれば）</h4>';
+          html +=
+            '<p style="margin:0;color:var(--dim);font-size:0.9rem">現場を追加する前に、写真をえらんでおけます。下の「この内容で現場を追加」を押すと、写真もいっしょに登録されます（' +
+            MAX_PHOTOS +
+            "枚まで）。写真はあとからでも追加できます。</p>";
+          html +=
+            "<div>" +
+            '<label class="upload-drop" for="ns-photo-file">' +
+            icon("camera", 40) +
+            '<span class="big" id="ns-drop-big">' +
+            (ns.files.length
+              ? "写真を選び直す（いま" + ns.files.length + "枚えらんでいます）"
+              : "ここをタップして写真をえらぶ") +
+            "</span>" +
+            '<span class="small">スマホではカメラで撮ることもできます。何枚でもまとめて選べます</span></label>' +
+            '<input id="ns-photo-file" type="file" multiple accept="image/jpeg,image/png,image/webp" ' +
+            'aria-label="現場と一緒に登録する写真" class="sr-only">' +
+            '<div id="ns-photo-previews">' +
+            previewsHtml(ns.previewUrls, "ns-remove") +
+            "</div>" +
+            '<p id="ns-photo-note" role="status" style="font-weight:700;margin:0.5rem 0 0">' +
+            esc(ns.note || "") +
+            "</p></div>";
+          html += '<div class="form-grid two">';
+          html += fieldHtml(
+            "撮影日",
+            '<input class="input" type="date" id="ns-photo-date" aria-label="写真の撮影日" value="' +
+              esc(ns.takenOn) + '">'
+          );
+          html += fieldHtml(
+            "記録者",
+            '<input class="input" id="ns-photo-recorder" value="' +
+              esc(ns.recorder) + '" placeholder="例：小野塚">',
+            "記録した人の名前"
+          );
+          html += "</div>";
+          html +=
+            '<div class="field"><span class="field-label">写真の区分</span>' +
+            chipGroup("写真の区分", STAGES, ns.stage, "ns-stage") +
+            "</div>";
+          html += fieldHtml(
+            "写真のコメント",
+            '<textarea class="input" id="ns-photo-comment" rows="2" placeholder="例：工事前の外観。南面にひび割れあり。">' +
+              esc(ns.comment) + "</textarea>"
+          );
+        }
         html += '<h4 class="form-section-title">お客様の情報</h4>';
         html += fieldHtml(
           "現場名（必須）",
@@ -1636,6 +1709,93 @@
               icon("mappin", 18) + " 入力した住所を地図で確認する</a>"
             : "";
         });
+        /* 新規追加の写真：選んだ写真は newSitePhotos に控え、
+           フォーム送信時に現場と一緒に登録する（bindSiteForm の呼び出し側）。 */
+        var nsFile = document.getElementById("ns-photo-file");
+        if (nsFile && newSitePhotos) {
+          var nsState = newSitePhotos;
+          var nsPreviews = document.getElementById("ns-photo-previews");
+          var nsNote = document.getElementById("ns-photo-note");
+          var nsBig = document.getElementById("ns-drop-big");
+          var captureNsFields = function () {
+            var dEl = document.getElementById("ns-photo-date");
+            var rEl = document.getElementById("ns-photo-recorder");
+            var cEl = document.getElementById("ns-photo-comment");
+            if (dEl) nsState.takenOn = dEl.value;
+            if (rEl) nsState.recorder = rEl.value;
+            if (cEl) nsState.comment = cEl.value;
+          };
+          var bindNsRemove = function () {
+            document
+              .querySelectorAll("[data-ns-remove]")
+              .forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                  captureNsFields();
+                  var i = Number(btn.getAttribute("data-ns-remove"));
+                  URL.revokeObjectURL(nsState.previewUrls[i]);
+                  nsState.previewUrls.splice(i, 1);
+                  nsState.files.splice(i, 1);
+                  paintNsPreviews();
+                });
+              });
+          };
+          var paintNsPreviews = function () {
+            if (nsPreviews) {
+              nsPreviews.innerHTML = previewsHtml(
+                nsState.previewUrls,
+                "ns-remove"
+              );
+            }
+            if (nsBig) {
+              nsBig.textContent = nsState.files.length
+                ? "写真を選び直す（いま" + nsState.files.length + "枚えらんでいます）"
+                : "ここをタップして写真をえらぶ";
+            }
+            if (nsNote) nsNote.textContent = nsState.note || "";
+            bindNsRemove();
+          };
+          nsFile.addEventListener("change", function () {
+            captureNsFields();
+            nsState.note = "";
+            nsState.previewUrls.forEach(function (u) {
+              URL.revokeObjectURL(u);
+            });
+            nsState.previewUrls = [];
+            nsState.files = [];
+            var picked = Array.prototype.slice.call(nsFile.files || []);
+            var valid = picked.filter(function (f) {
+              return (
+                ["image/jpeg", "image/png", "image/webp"].indexOf(f.type) !==
+                -1
+              );
+            });
+            if (picked.length && valid.length < picked.length) {
+              nsState.note =
+                "対応していない形式の写真は除きました（JPEG / PNG / WebP のみ）";
+            }
+            if (valid.length > MAX_PHOTOS) {
+              nsState.note =
+                "写真は" + MAX_PHOTOS + "枚までなので、最初の" +
+                MAX_PHOTOS + "枚だけ選びました。";
+              valid = valid.slice(0, MAX_PHOTOS);
+            }
+            nsState.files = valid;
+            nsState.previewUrls = valid.map(function (f) {
+              return URL.createObjectURL(f);
+            });
+            paintNsPreviews();
+          });
+          form.querySelectorAll("[data-ns-stage]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              nsState.stage = btn.getAttribute("data-ns-stage");
+              form.querySelectorAll("[data-ns-stage]").forEach(function (b) {
+                b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+              });
+            });
+          });
+          bindNsRemove();
+          form._captureNs = captureNsFields;
+        }
         document
           .getElementById("site-form-cancel")
           .addEventListener("click", onCancel);
@@ -1664,6 +1824,7 @@
             end_date: String(fd.get("end_date") || "") || null,
             notes: String(fd.get("notes") || "").trim(),
           };
+          if (form._captureNs) form._captureNs();
           var submitBtn = document.getElementById("site-form-submit");
           submitBtn.disabled = true;
           submitBtn.textContent = "保存中…";
@@ -1698,7 +1859,7 @@
           '<ol class="guide">' +
           '<li><span class="step-num">1</span>カレンダーの日をタップすると、その日の現場が出ます</li>' +
           '<li><span class="step-num">2</span>住所から地図も開けます</li>' +
-          '<li><span class="step-num">3</span>最後に写真を撮って記録する</li>' +
+          '<li><span class="step-num">3</span>現場を追加するときに、写真もいっしょに登録できます</li>' +
           "</ol>" +
           '<div id="add-site-area"></div>' +
           '<div class="search-wrap">' + icon("search", 20) +
@@ -1713,10 +1874,12 @@
           .getElementById("toggle-add")
           .addEventListener("click", function () {
             listState.adding = !listState.adding;
+            if (!listState.adding) clearNewSitePhotos();
             renderList();
           });
 
         if (listState.adding) {
+          if (!newSitePhotos) newSitePhotos = freshNewSitePhotos();
           var area = document.getElementById("add-site-area");
           area.innerHTML =
             '<section class="card" style="margin-bottom:1.5rem">' +
@@ -1724,13 +1887,56 @@
             siteFormHtml(emptySiteForm(), true) + "</section>";
           bindSiteForm(
             function (data) {
+              var ns = newSitePhotos;
+              var files = ns ? ns.files.slice(0, MAX_PHOTOS) : [];
               return store.createSite(data).then(function (r) {
                 listState.adding = false;
-                go({ kind: "detail", siteId: r.id });
+                if (!files.length) {
+                  clearNewSitePhotos();
+                  go({ kind: "detail", siteId: r.id });
+                  return;
+                }
+                /* 追加前に選んだ写真を、作った現場へ続けて登録する */
+                var doneCount = 0;
+                var failCount = 0;
+                var chain = Promise.resolve();
+                files.forEach(function (f) {
+                  chain = chain.then(function () {
+                    return processImage(f)
+                      .then(function (image) {
+                        return store.addPhoto(r.id, {
+                          taken_on: ns.takenOn || todayStr(),
+                          stage: ns.stage,
+                          comment: ns.comment.trim(),
+                          recorder: ns.recorder.trim(),
+                          image: image,
+                        });
+                      })
+                      .then(function () {
+                        doneCount++;
+                      })
+                      .catch(function () {
+                        failCount++;
+                      });
+                  });
+                });
+                return chain.then(function () {
+                  if (ns.recorder.trim()) saveRecorder(ns.recorder.trim());
+                  clearNewSitePhotos();
+                  go({ kind: "detail", siteId: r.id });
+                  if (failCount > 0 && detailState) {
+                    detailState.refreshError =
+                      doneCount +
+                      "枚の写真を登録しましたが、" + failCount +
+                      "枚は登録できませんでした。お手数ですが、このページの「写真を追加する」から追加してください。";
+                    if (detailState.data) paintDetail();
+                  }
+                });
               });
             },
             function () {
               listState.adding = false;
+              clearNewSitePhotos();
               renderList();
             }
           );
