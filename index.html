@@ -382,6 +382,17 @@
       .upload-drop .big { font-size: 1.125rem; font-weight: 800; }
       .upload-drop .small { font-size: 0.875rem; color: var(--dim); }
       .upload-preview { margin-top: 0.75rem; width: 100%; max-height: 14rem; object-fit: cover; border-radius: var(--radius); }
+      .upload-previews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.75rem; }
+      @media (min-width: 640px) { .upload-previews { grid-template-columns: repeat(5, 1fr); } }
+      .upload-previews figure { margin: 0; position: relative; }
+      .upload-previews img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; display: block; }
+      .upload-previews .rm {
+        position: absolute; top: 0.3rem; right: 0.3rem;
+        width: 2.25rem; height: 2.25rem; min-height: 2.25rem; padding: 0;
+        border-radius: 999px; border: 2px solid #fff;
+        background: rgba(20, 20, 20, 0.75); color: #fff;
+        font-size: 1.1rem; font-weight: 800; line-height: 1;
+      }
       .sr-only {
         position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
         overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -1681,16 +1692,30 @@
 
       var quickState = {
         siteId: null,
-        file: null,
-        previewUrl: null,
+        files: [],
+        previewUrls: [],
         takenOn: todayStr(),
         stage: "施工中",
         comment: "",
         recorder: loadRecorder(),
         error: "",
+        note: "",
         done: "",
         busy: false,
       };
+
+      /* 選択中の写真のサムネイル一覧（×ボタンで1枚ずつ取り消せる） */
+      function previewsHtml(urls, attr) {
+        if (!urls.length) return "";
+        var html = '<div class="upload-previews">';
+        urls.forEach(function (u, i) {
+          html +=
+            '<figure><img src="' + u + '" alt="選択中の写真 ' + (i + 1) + '枚目">' +
+            '<button type="button" class="rm" data-' + attr + '="' + i +
+            '" aria-label="' + (i + 1) + '枚目の写真を取り消す">×</button></figure>';
+        });
+        return html + "</div>";
+      }
 
       function loadQuickUpload() {
         var area = document.getElementById("quick-upload-area");
@@ -1767,20 +1792,18 @@
             ) +
             "</div>" +
             '<div style="height:1rem"></div>' +
-            '<p class="step-label"><span class="step-num">2</span>写真をえらぶ</p>' +
+            '<p class="step-label"><span class="step-num">2</span>写真をえらぶ（何枚でもまとめて選べます）</p>' +
             '<label class="upload-drop" for="quick-photo-file">' +
             icon("camera", 40) +
             '<span class="big" id="quick-drop-big">' +
-            (q.previewUrl ? "写真を選び直す" : "ここをタップして写真をえらぶ") +
+            (q.files.length
+              ? "写真を選び直す（いま" + q.files.length + "枚えらんでいます）"
+              : "ここをタップして写真をえらぶ") +
             "</span>" +
-            '<span class="small">スマホではカメラで撮ることもできます</span></label>' +
-            '<input id="quick-photo-file" type="file" accept="image/jpeg,image/png,image/webp" ' +
+            '<span class="small">スマホではカメラで撮ることもできます。写真は何枚でも選べて、まとめて記録されます</span></label>' +
+            '<input id="quick-photo-file" type="file" multiple accept="image/jpeg,image/png,image/webp" ' +
             'aria-label="アップロードする写真" class="sr-only">' +
-            '<img class="upload-preview" id="quick-preview" alt="選択中の写真"' +
-            (q.previewUrl
-              ? ' src="' + q.previewUrl + '"'
-              : " hidden") +
-            ">" +
+            previewsHtml(q.previewUrls, "quick-remove") +
             '<div style="height:1rem"></div>' +
             '<p class="step-label"><span class="step-num">3</span>日付・区分・コメントを入れる</p>' +
             '<div class="form-grid"><div class="form-grid two">' +
@@ -1811,6 +1834,10 @@
               ? '<p role="status" style="color:var(--ok);font-weight:800;margin:0 0 0.75rem">' +
                 esc(q.done) + "</p>"
               : "") +
+            (q.note
+              ? '<p role="status" style="font-weight:700;margin:0 0 0.75rem">' +
+                esc(q.note) + "</p>"
+              : "") +
             (q.error
               ? '<p class="err" role="alert" style="margin:0 0 0.75rem">' +
                 esc(q.error) + "</p>"
@@ -1818,7 +1845,11 @@
             '<button type="submit" class="btn-primary btn-big" id="quick-submit"' +
             (q.busy ? " disabled" : "") + ">" +
             icon("camera", 22) +
-            (q.busy ? "記録中…" : "この写真を記録する") +
+            (q.busy
+              ? "記録中…"
+              : q.files.length > 1
+                ? "選んだ" + q.files.length + "枚の写真を記録する"
+                : "この写真を記録する") +
             "</button></form>";
         }
         html += "</section>";
@@ -1849,38 +1880,62 @@
             );
           }
         });
+        function captureQuickFields() {
+          /* 再描画で入力中の内容が消えないよう、先に控える */
+          var dEl = document.getElementById("quick-date");
+          var rEl = document.getElementById("quick-recorder");
+          var cEl = document.getElementById("quick-comment");
+          if (dEl) q.takenOn = dEl.value;
+          if (rEl) q.recorder = rEl.value;
+          if (cEl) q.comment = cEl.value;
+        }
         var fileInput = document.getElementById("quick-photo-file");
         fileInput.addEventListener("change", function () {
-          var file = fileInput.files && fileInput.files[0];
+          captureQuickFields();
           q.error = "";
           q.done = "";
-          if (q.previewUrl) {
-            URL.revokeObjectURL(q.previewUrl);
-            q.previewUrl = null;
+          q.note = "";
+          q.previewUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+          q.previewUrls = [];
+          q.files = [];
+          var picked = Array.prototype.slice.call(fileInput.files || []);
+          var valid = picked.filter(function (f) {
+            return (
+              ["image/jpeg", "image/png", "image/webp"].indexOf(f.type) !== -1
+            );
+          });
+          if (picked.length && valid.length < picked.length) {
+            q.note =
+              "対応していない形式の写真は除きました（JPEG / PNG / WebP のみ）";
           }
-          q.file = null;
-          var preview = document.getElementById("quick-preview");
-          var dropBig = document.getElementById("quick-drop-big");
-          if (!file) {
-            if (preview) preview.hidden = true;
-            if (dropBig) dropBig.textContent = "ここをタップして写真をえらぶ";
-            return;
+          var sel = sites.find(function (s) { return s.id === q.siteId; });
+          var remaining = sel
+            ? MAX_PHOTOS - (sel.photo_count || 0)
+            : MAX_PHOTOS;
+          if (valid.length > remaining) {
+            q.note =
+              "この現場はあと" + remaining +
+              "枚まで登録できるので、最初の" + remaining + "枚だけ選びました。";
+            valid = valid.slice(0, Math.max(0, remaining));
           }
-          if (
-            ["image/jpeg", "image/png", "image/webp"].indexOf(file.type) === -1
-          ) {
-            q.error = "対応していない画像形式です（JPEG / PNG / WebP のみ）";
-            paintQuickUpload(sites);
-            return;
-          }
-          q.file = file;
-          q.previewUrl = URL.createObjectURL(file);
-          if (preview) {
-            preview.src = q.previewUrl;
-            preview.hidden = false;
-          }
-          if (dropBig) dropBig.textContent = "写真を選び直す";
+          q.files = valid;
+          q.previewUrls = valid.map(function (f) {
+            return URL.createObjectURL(f);
+          });
+          paintQuickUpload(sites);
         });
+        document
+          .querySelectorAll("[data-quick-remove]")
+          .forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              captureQuickFields();
+              var i = Number(btn.getAttribute("data-quick-remove"));
+              URL.revokeObjectURL(q.previewUrls[i]);
+              q.previewUrls.splice(i, 1);
+              q.files.splice(i, 1);
+              paintQuickUpload(sites);
+            });
+          });
         form.querySelectorAll("[data-quick-stage]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             q.stage = btn.getAttribute("data-quick-stage");
@@ -1902,7 +1957,7 @@
             paintQuickUpload(sites);
             return;
           }
-          if (!q.file) {
+          if (!q.files.length) {
             q.error = "写真を選んでください";
             paintQuickUpload(sites);
             return;
@@ -1913,42 +1968,85 @@
             return;
           }
           var selSite = sites.find(function (s) { return s.id === q.siteId; });
-          if (selSite && (selSite.photo_count || 0) >= MAX_PHOTOS) {
+          var remaining = selSite
+            ? MAX_PHOTOS - (selSite.photo_count || 0)
+            : MAX_PHOTOS;
+          if (remaining <= 0) {
             q.error =
               "この現場の写真は" + MAX_PHOTOS +
               "枚までです。これ以上は登録できません。";
             paintQuickUpload(sites);
             return;
           }
+          var batch = q.files.slice(0, remaining);
+          var skipped = q.files.length - batch.length;
+          var total = batch.length;
           q.error = "";
           q.done = "";
+          q.note = "";
           q.busy = true;
           paintQuickUpload(sites);
-          processImage(q.file)
-            .then(function (image) {
-              return store.addPhoto(q.siteId, {
-                taken_on: takenOn,
-                stage: q.stage,
-                comment: comment.trim(),
-                recorder: recorder.trim(),
-                image: image,
-              });
-            })
+          var doneCount = 0;
+          var chain = Promise.resolve();
+          batch.forEach(function (f) {
+            chain = chain.then(function () {
+              return processImage(f)
+                .then(function (image) {
+                  return store.addPhoto(q.siteId, {
+                    taken_on: takenOn,
+                    stage: q.stage,
+                    comment: comment.trim(),
+                    recorder: recorder.trim(),
+                    image: image,
+                  });
+                })
+                .then(function () {
+                  doneCount++;
+                  var btn = document.getElementById("quick-submit");
+                  if (btn) {
+                    btn.textContent =
+                      "記録中…（" + doneCount + " / " + total + "枚）";
+                  }
+                });
+            });
+          });
+          chain
             .then(function () {
               saveRecorder(recorder.trim());
-              if (q.previewUrl) URL.revokeObjectURL(q.previewUrl);
-              q.previewUrl = null;
-              q.file = null;
+              q.previewUrls.forEach(function (u) {
+                URL.revokeObjectURL(u);
+              });
+              q.previewUrls = [];
+              q.files = [];
               q.comment = "";
               q.busy = false;
-              q.done = "写真を記録しました。下の現場一覧にも反映されています。";
-              paintQuickUpload(sites);
+              q.done =
+                total + "枚の写真を記録しました。" +
+                (skipped
+                  ? "残り" + skipped + "枚は上限（" + MAX_PHOTOS +
+                    "枚）に達したため登録できませんでした。"
+                  : "") +
+                "下の現場一覧にも反映されています。";
+              loadQuickUpload();
               loadSiteResults();
             })
             .catch(function (e) {
               q.busy = false;
-              q.error = errMsg(e);
-              paintQuickUpload(sites);
+              if (doneCount > 0) {
+                q.previewUrls.forEach(function (u) {
+                  URL.revokeObjectURL(u);
+                });
+                q.previewUrls = [];
+                q.files = [];
+                q.done =
+                  doneCount +
+                  "枚は記録しましたが、途中で失敗しました：" + errMsg(e);
+                loadQuickUpload();
+                loadSiteResults();
+              } else {
+                q.error = errMsg(e);
+                paintQuickUpload(sites);
+              }
             });
         });
       }
@@ -2367,14 +2465,14 @@
           deleteError: "",
           estError: "",
           upload: {
-            previewUrl: null,
-            file: null,
-            fileName: "",
+            previewUrls: [],
+            files: [],
             takenOn: todayStr(),
             stage: "施工中",
             comment: "",
             recorder: loadRecorder(),
             error: "",
+            note: "",
             busy: false,
           },
           photoEdit: {}, // photoId -> true while editing
@@ -2589,20 +2687,21 @@
           html +=
             '<div class="card"><p style="margin:0 0 1rem;color:var(--dim);font-size:0.9rem">写真は1つの現場に' +
             MAX_PHOTOS + "枚まで登録できます。いま" + photos.length +
-            "枚登録されています（あと" + (MAX_PHOTOS - photos.length) + "枚）。</p>" +
+            "枚登録されています（あと" + (MAX_PHOTOS - photos.length) +
+            "枚）。写真は何枚でも選べて、まとめて記録できます。</p>" +
             '<form id="upload-form" novalidate>' +
-          '<p class="step-label"><span class="step-num">1</span>写真をえらぶ</p>' +
+          '<p class="step-label"><span class="step-num">1</span>写真をえらぶ（何枚でもまとめて選べます）</p>' +
           '<label class="upload-drop" for="photo-file">' +
           icon("camera", 40) +
           '<span class="big">' +
-          (up.previewUrl ? "写真を選び直す" : "ここをタップして写真をえらぶ") +
+          (up.files.length
+            ? "写真を選び直す（いま" + up.files.length + "枚えらんでいます）"
+            : "ここをタップして写真をえらぶ") +
           "</span>" +
-          '<span class="small">スマホではカメラで撮ることもできます</span></label>' +
-          '<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" ' +
+          '<span class="small">スマホではカメラで撮ることもできます。写真は何枚でも選べて、まとめて記録されます</span></label>' +
+          '<input id="photo-file" type="file" multiple accept="image/jpeg,image/png,image/webp" ' +
           'aria-label="アップロードする写真" class="sr-only">' +
-          (up.previewUrl
-            ? '<img class="upload-preview" src="' + up.previewUrl + '" alt="選択中の写真">'
-            : "") +
+          previewsHtml(up.previewUrls, "up-remove") +
           '<div style="height:1rem"></div>' +
           '<p class="step-label"><span class="step-num">2</span>日付・区分・コメントを入れる</p>' +
           '<div class="form-grid"><div class="form-grid two">' +
@@ -2629,12 +2728,20 @@
           "</div>" +
           '<div style="height:1rem"></div>' +
           '<p class="step-label"><span class="step-num">3</span>ボタンを押して記録する</p>' +
+          (up.note
+            ? '<p role="status" style="font-weight:700">' + esc(up.note) + "</p>"
+            : "") +
           (up.error
             ? '<p class="err" role="alert">' + esc(up.error) + "</p>"
             : "") +
           '<button type="submit" class="btn-primary btn-big" id="up-submit"' +
           (up.busy ? " disabled" : "") + ">" +
-          icon("camera", 22) + (up.busy ? "記録中…" : "この写真を記録する") +
+          icon("camera", 22) +
+          (up.busy
+            ? "記録中…"
+            : up.files.length > 1
+              ? "選んだ" + up.files.length + "枚の写真を記録する"
+              : "この写真を記録する") +
           "</button></form></div></section>";
         }
 
@@ -2993,29 +3100,44 @@
         var up = st.upload;
         var fileInput = document.getElementById("photo-file");
         if (fileInput) fileInput.addEventListener("change", function () {
-          var file = fileInput.files && fileInput.files[0];
           up.error = "";
-          if (up.previewUrl) {
-            URL.revokeObjectURL(up.previewUrl);
-            up.previewUrl = null;
+          up.note = "";
+          up.previewUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+          up.previewUrls = [];
+          up.files = [];
+          var picked = Array.prototype.slice.call(fileInput.files || []);
+          var valid = picked.filter(function (f) {
+            return (
+              ["image/jpeg", "image/png", "image/webp"].indexOf(f.type) !== -1
+            );
+          });
+          if (picked.length && valid.length < picked.length) {
+            up.note =
+              "対応していない形式の写真は除きました（JPEG / PNG / WebP のみ）";
           }
-          up.file = null;
-          if (!file) {
-            up.fileName = "";
-            paintDetail();
-            return;
+          var remaining = MAX_PHOTOS - (st.data.photos || []).length;
+          if (valid.length > remaining) {
+            up.note =
+              "あと" + remaining + "枚まで登録できるので、最初の" +
+              remaining + "枚だけ選びました。";
+            valid = valid.slice(0, Math.max(0, remaining));
           }
-          if (["image/jpeg", "image/png", "image/webp"].indexOf(file.type) === -1) {
-            up.error = "対応していない画像形式です（JPEG / PNG / WebP のみ）";
-            paintDetail();
-            return;
-          }
-          /* Keep the File object itself: paintDetail() re-renders the view,
-             which recreates the file input and would lose the selection. */
-          up.file = file;
-          up.fileName = file.name;
-          up.previewUrl = URL.createObjectURL(file);
+          /* Keep the File objects themselves: paintDetail() re-renders the
+             view, which recreates the file input and would lose the selection. */
+          up.files = valid;
+          up.previewUrls = valid.map(function (f) {
+            return URL.createObjectURL(f);
+          });
           paintDetail();
+        });
+        app.querySelectorAll("[data-up-remove]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var i = Number(btn.getAttribute("data-up-remove"));
+            URL.revokeObjectURL(up.previewUrls[i]);
+            up.previewUrls.splice(i, 1);
+            up.files.splice(i, 1);
+            paintDetail();
+          });
         });
         var upForm = document.getElementById("upload-form");
         if (upForm) upForm.querySelectorAll("[data-up-stage]").forEach(function (btn) {
@@ -3028,14 +3150,14 @@
         });
         if (upForm) upForm.addEventListener("submit", function (ev) {
           ev.preventDefault();
-          var file = up.file;
+          var files = up.files.slice();
           var takenOn = document.getElementById("up-date").value;
           var recorder = document.getElementById("up-recorder").value;
           var comment = document.getElementById("up-comment").value;
           up.takenOn = takenOn;
           up.recorder = recorder;
           up.comment = comment;
-          if (!file) {
+          if (!files.length) {
             up.error = "写真を選んでください";
             paintDetail();
             return;
@@ -3045,38 +3167,76 @@
             paintDetail();
             return;
           }
-          if ((st.data.photos || []).length >= MAX_PHOTOS) {
+          var remaining = MAX_PHOTOS - (st.data.photos || []).length;
+          if (remaining <= 0) {
             up.error = "写真は1つの現場に" + MAX_PHOTOS + "枚までです";
             paintDetail();
             return;
           }
+          var batch = files.slice(0, remaining);
+          var skipped = files.length - batch.length;
+          var total = batch.length;
           up.error = "";
+          up.note = "";
           up.busy = true;
           paintDetail();
-          processImage(file)
-            .then(function (image) {
-              return store.addPhoto(siteId, {
-                taken_on: takenOn,
-                stage: up.stage,
-                comment: comment.trim(),
-                recorder: recorder.trim(),
-                image: image,
-              });
-            })
+          var doneCount = 0;
+          var chain = Promise.resolve();
+          batch.forEach(function (f) {
+            chain = chain.then(function () {
+              return processImage(f)
+                .then(function (image) {
+                  return store.addPhoto(siteId, {
+                    taken_on: takenOn,
+                    stage: up.stage,
+                    comment: comment.trim(),
+                    recorder: recorder.trim(),
+                    image: image,
+                  });
+                })
+                .then(function () {
+                  doneCount++;
+                  var btn = document.getElementById("up-submit");
+                  if (btn) {
+                    btn.textContent =
+                      "記録中…（" + doneCount + " / " + total + "枚）";
+                  }
+                });
+            });
+          });
+          chain
             .then(function () {
               saveRecorder(recorder.trim());
-              if (up.previewUrl) URL.revokeObjectURL(up.previewUrl);
-              up.previewUrl = null;
-              up.file = null;
-              up.fileName = "";
+              up.previewUrls.forEach(function (u) {
+                URL.revokeObjectURL(u);
+              });
+              up.previewUrls = [];
+              up.files = [];
               up.comment = "";
               up.busy = false;
+              if (skipped) {
+                st.refreshError =
+                  total + "枚の写真を記録しました。残り" + skipped +
+                  "枚は上限（" + MAX_PHOTOS + "枚）に達したため登録できませんでした。";
+              }
               refreshDetail();
             })
             .catch(function (e) {
               up.busy = false;
-              up.error = errMsg(e);
-              paintDetail();
+              if (doneCount > 0) {
+                up.previewUrls.forEach(function (u) {
+                  URL.revokeObjectURL(u);
+                });
+                up.previewUrls = [];
+                up.files = [];
+                st.refreshError =
+                  doneCount +
+                  "枚は記録しましたが、途中で失敗しました：" + errMsg(e);
+                refreshDetail();
+              } else {
+                up.error = errMsg(e);
+                paintDetail();
+              }
             });
         });
 
