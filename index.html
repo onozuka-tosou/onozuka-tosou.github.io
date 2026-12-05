@@ -1623,17 +1623,17 @@
           "</button></div>" +
           '<ol class="guide">' +
           '<li><span class="step-num">1</span>日付をタップすると、その日の現場が出ます</li>' +
-          '<li><span class="step-num">2</span>写真を撮って記録する</li>' +
-          '<li><span class="step-num">3</span>住所から地図も開けます</li>' +
+          '<li><span class="step-num">2</span>住所から地図も開けます</li>' +
+          '<li><span class="step-num">3</span>最後に写真を撮って記録する</li>' +
           "</ol>" +
-          '<div id="quick-upload-area"></div>' +
           '<div id="add-site-area"></div>' +
           '<div class="search-wrap">' + icon("search", 20) +
           '<input class="input" id="site-search" type="search" ' +
           'aria-label="現場を検索" placeholder="現場名・お客様名・住所で検索" value="' +
           esc(listState.query) + '"></div>' +
           '<div id="filter-chips"></div>' +
-          '<div id="site-results"><p class="center-note">読み込み中…</p></div>';
+          '<div id="site-results"><p class="center-note">読み込み中…</p></div>' +
+          '<div id="quick-upload-area" style="margin-top:1.5rem"></div>';
 
         document
           .getElementById("toggle-add")
@@ -1673,7 +1673,7 @@
         loadQuickUpload();
       }
 
-      /* ---------- quick photo upload (top of the list page) ---------- */
+      /* ---------- quick photo upload (bottom of the list page — 写真の登録は最後) ---------- */
 
       var quickState = {
         siteId: null,
@@ -2496,6 +2496,37 @@
             "</section>";
         }
 
+        /* --- estimates (社長専用・合言葉ロック) --- */
+        html += '<section class="section">';
+        if (!estUnlocked) {
+          html +=
+            '<h3 class="section-title">' + icon("file", 24) +
+            "見積り（社長専用）</h3>" + pinCardHtml();
+        } else {
+          html +=
+            '<div class="list-head">' +
+            '<h3 class="section-title" style="margin:0">' +
+            icon("file", 24) + "見積り（社長専用）</h3>" +
+            '<button type="button" class="btn-primary" id="create-estimate">' +
+            icon("plus", 20) + "見積りを作成</button></div>" +
+            '<div class="btn-row" style="margin-bottom:1rem">' +
+            '<button type="button" class="btn-ghost" id="pin-change">合言葉を変える</button>' +
+            '<button type="button" class="btn-ghost" id="pin-lock">ロックする（見積りを隠す）</button></div>' +
+            (st.pin.mode !== "unlock" ? pinCardHtml() : "") +
+            (st.estError
+              ? '<p class="err" role="alert">' + esc(st.estError) + "</p>"
+              : "");
+          if (estimates.length === 0) {
+            html +=
+              '<p class="empty-box" style="padding:2rem 1rem;color:var(--dim)">まだ見積りがありません。上の「見積りを作成」ボタンから、この現場の見積りを作れます。</p>';
+          } else {
+            estimates.forEach(function (est) {
+              html += estimateCardHtml(est, site);
+            });
+          }
+        }
+        html += "</section>";
+
         /* --- before / after --- */
         html += baSectionHtml(photos);
 
@@ -2578,37 +2609,6 @@
             });
             html += "</div></div>";
           });
-        }
-        html += "</section>";
-
-        /* --- estimates (社長専用・合言葉ロック) --- */
-        html += '<section class="section">';
-        if (!estUnlocked) {
-          html +=
-            '<h3 class="section-title">' + icon("file", 24) +
-            "見積り（社長専用）</h3>" + pinCardHtml();
-        } else {
-          html +=
-            '<div class="list-head">' +
-            '<h3 class="section-title" style="margin:0">' +
-            icon("file", 24) + "見積り（社長専用）</h3>" +
-            '<button type="button" class="btn-primary" id="create-estimate">' +
-            icon("plus", 20) + "見積りを作成</button></div>" +
-            '<div class="btn-row" style="margin-bottom:1rem">' +
-            '<button type="button" class="btn-ghost" id="pin-change">合言葉を変える</button>' +
-            '<button type="button" class="btn-ghost" id="pin-lock">ロックする（見積りを隠す）</button></div>' +
-            (st.pin.mode !== "unlock" ? pinCardHtml() : "") +
-            (st.estError
-              ? '<p class="err" role="alert">' + esc(st.estError) + "</p>"
-              : "");
-          if (estimates.length === 0) {
-            html +=
-              '<p class="empty-box" style="padding:2rem 1rem;color:var(--dim)">まだ見積りがありません。上の「見積りを作成」ボタンから、この現場の見積りを作れます。</p>';
-          } else {
-            estimates.forEach(function (est) {
-              html += estimateCardHtml(est, site);
-            });
-          }
         }
         html += "</section>";
 
