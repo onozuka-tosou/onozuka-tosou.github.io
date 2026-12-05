@@ -152,8 +152,8 @@
       .btn-primary, .btn-ghost, .btn-danger, .btn-map {
         display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
         border-radius: var(--radius);
-        padding: 0.7rem 1.25rem;
-        font-size: 1rem; font-weight: 700;
+        padding: 0.9rem 1.4rem;
+        font-size: 1.0625rem; font-weight: 700;
         text-decoration: none;
         border: 1px solid transparent;
       }
@@ -174,8 +174,8 @@
         border-radius: var(--radius);
         background: var(--surface);
         color: var(--text);
-        padding: 0.7rem 0.75rem;
-        font-size: 1rem;
+        padding: 0.8rem 0.75rem;
+        font-size: 1.0625rem;
       }
       textarea.input { line-height: 1.5; }
       .field { display: block; }
@@ -195,8 +195,9 @@
         background: var(--surface);
         color: var(--text);
         border-radius: 999px;
-        padding: 0.5rem 1rem;
-        font-size: 1rem; font-weight: 600;
+        padding: 0.7rem 1.2rem;
+        min-height: 3rem;
+        font-size: 1.0625rem; font-weight: 600;
       }
       .chip[aria-pressed="true"] {
         background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
@@ -221,10 +222,10 @@
         border: 1px solid var(--border);
       }
       .source-個人 { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
-      .source-不動産屋 { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+      .source-不動産屋, .source-企業 { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
       @media (prefers-color-scheme: dark) {
         .source-個人 { background: rgba(7, 89, 133, 0.4); color: #bae6fd; border-color: #075985; }
-        .source-不動産屋 { background: rgba(91, 33, 182, 0.4); color: #ddd6fe; border-color: #5b21b6; }
+        .source-不動産屋, .source-企業 { background: rgba(91, 33, 182, 0.4); color: #ddd6fe; border-color: #5b21b6; }
       }
       .stage-chip {
         display: inline-block; border-radius: 6px; padding: 0.1rem 0.5rem;
@@ -423,6 +424,51 @@
       @media (min-width: 640px) { .item-form-grid { grid-template-columns: repeat(4, 1fr); } }
       .notes-box { margin-top: 0.75rem; background: var(--surface-alt); border-radius: var(--radius); padding: 0.75rem; font-size: 0.9rem; white-space: pre-wrap; }
 
+      /* ---------- form sections ---------- */
+      .form-section-title {
+        font-size: 1.2rem; font-weight: 900; margin: 0.75rem 0 0;
+        padding-bottom: 0.35rem; border-bottom: 2px solid var(--accent);
+      }
+      .form-grid > .form-section-title:first-child { margin-top: 0; }
+
+      /* ---------- before / after ---------- */
+      .ba-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+      .ba-cell {
+        margin: 0; overflow: hidden;
+        background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      }
+      .ba-cell img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+      .ba-cell .ba-none {
+        aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center;
+        background: var(--surface-alt); color: var(--dim); font-weight: 700; font-size: 0.9rem;
+      }
+      .ba-tag { display: block; padding: 0.45rem 0.6rem; font-weight: 900; font-size: 1rem; }
+      .ba-tag.before { background: #e0f2fe; color: #075985; }
+      .ba-tag.after { background: #d1fae5; color: #065f46; }
+      @media (prefers-color-scheme: dark) {
+        .ba-tag.before { background: rgba(7, 89, 133, 0.4); color: #bae6fd; }
+        .ba-tag.after { background: rgba(6, 95, 70, 0.4); color: #a7f3d0; }
+      }
+      .ba-cell figcaption { padding: 0.5rem 0.6rem; font-size: 0.875rem; }
+      .ba-cell .ba-date { font-weight: 800; }
+      .ba-cell .ba-comment { white-space: pre-wrap; margin-top: 0.2rem; }
+
+      /* ---------- estimate PIN lock ---------- */
+      .pin-dots { display: flex; gap: 0.6rem; justify-content: center; margin: 1rem 0 0.25rem; min-height: 1.25rem; }
+      .pin-dot { width: 1.1rem; height: 1.1rem; border-radius: 999px; border: 2px solid var(--dim); }
+      .pin-dot.filled { background: var(--text); border-color: var(--text); }
+      .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; max-width: 20rem; margin: 1rem auto 0; }
+      .pin-key {
+        min-height: 3.75rem; font-size: 1.6rem; font-weight: 800;
+        border-radius: var(--radius); border: 1px solid var(--border);
+        background: var(--surface); color: var(--text);
+        font-family: "Archivo", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+      }
+      .pin-key.text { font-size: 1rem; font-family: inherit; }
+      .pin-key:active { background: var(--surface-alt); }
+      .pin-actions { max-width: 20rem; margin: 1rem auto 0; display: grid; gap: 0.5rem; }
+      .pin-actions .btn-primary, .pin-actions .btn-ghost { width: 100%; }
+
       /* ---------- print sheets ---------- */
       .print-sheet {
         background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -500,14 +546,23 @@
               POST   {api}/estimates/:id/items   -> { id }
               PUT    {api}/items/:id             -> { ok: true }
               DELETE {api}/items/:id             -> { ok: true }
+              GET    {api}/pin                   -> { pinHash }
+              PUT    {api}/pin                   -> { ok: true }
+            見積りの合言葉（ハッシュ）は共有API側に保存し、全端末で
+            同じ合言葉で照合する。API が無い場合のみ端末内に保存する。
          2) ローカル: API URL が無い場合はこの端末内に保存する
             （試作品と同じデータを、この端末でのみ扱う形）。
          ================================================================ */
 
       var COMPANY = "（有）小野塚塗装";
       var STATUSES = ["相談中", "見積り中", "施工中", "完了"];
-      var SOURCES = ["個人", "不動産屋"];
+      var SOURCES = ["個人", "企業"];
       var STAGES = ["施工前", "施工中", "施工後", "その他"];
+
+      /* 旧データの「不動産屋」は「企業」として扱う */
+      function sourceKind(source) {
+        return source === "個人" ? "個人" : "企業";
+      }
 
       var API_BASE =
         typeof window.GENBA_API_URL === "string" && window.GENBA_API_URL
@@ -865,6 +920,22 @@
           if (SHARED) return apiFetch("/items/" + id, { method: "DELETE" });
           return Promise.resolve(DB.deleteItem(id));
         },
+        /* 見積りの合言葉（ハッシュ）。共有モードではサーバー側に保存し、
+           どの端末でも同じ合言葉で照合できる。 */
+        getPin: function () {
+          if (SHARED) return apiFetch("/pin");
+          return Promise.resolve({ pinHash: loadLocalPinHash() || null });
+        },
+        setPin: function (hash) {
+          if (SHARED) {
+            return apiFetch("/pin", {
+              method: "PUT",
+              body: JSON.stringify({ pinHash: hash }),
+            });
+          }
+          saveLocalPinHash(hash);
+          return Promise.resolve({ ok: true });
+        },
       };
 
       /* ---------- local (on-device) store ---------- */
@@ -914,6 +985,9 @@
             phone: row.phone,
             work_type: row.workType,
             source: row.source || "",
+            requester_name: row.requesterName || "",
+            client_info: row.clientInfo || "",
+            request_date: row.requestDate || null,
             status: row.status,
             start_date: row.startDate,
             end_date: row.endDate,
@@ -1000,6 +1074,9 @@
               phone: data.phone || "",
               workType: data.work_type || "",
               source: data.source || "",
+              requesterName: data.requester_name || "",
+              clientInfo: data.client_info || "",
+              requestDate: data.request_date || null,
               status: data.status || "相談中",
               startDate: data.start_date || null,
               endDate: data.end_date || null,
@@ -1019,6 +1096,9 @@
             row.phone = data.phone;
             row.workType = data.work_type;
             row.source = data.source || "";
+            row.requesterName = data.requester_name || "";
+            row.clientInfo = data.client_info || "";
+            row.requestDate = data.request_date || null;
             row.status = data.status;
             row.startDate = data.start_date || null;
             row.endDate = data.end_date || null;
@@ -1167,6 +1247,63 @@
         try { localStorage.setItem(RECORDER_KEY, name); } catch (e) { /* ignore */ }
       }
 
+      /* ---------- estimate PIN (社長専用の合言葉) ---------- */
+
+      var PIN_KEY = "genba-est-pin-v1";
+      var estUnlocked = false;
+
+      function hashPin(pin) {
+        var h1 = 5381, h2 = 52711;
+        var s = "onozuka-genba:" + pin;
+        for (var i = 0; i < s.length; i++) {
+          var c = s.charCodeAt(i);
+          h1 = ((h1 * 33) ^ c) >>> 0;
+          h2 = ((h2 * 31) ^ c) >>> 0;
+        }
+        return h1.toString(16) + "-" + h2.toString(16);
+      }
+      /* 端末内に残っている合言葉（旧方式）。共有モードでは移行元として
+         読むだけで、保存先は共有サーバー側になる。 */
+      function loadLocalPinHash() {
+        try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; }
+      }
+      function saveLocalPinHash(h) {
+        try { localStorage.setItem(PIN_KEY, h); } catch (e) { /* ignore */ }
+      }
+
+      /* 合言葉の状態を読み込んで detailState.pin.hash に反映する。
+         共有モード: サーバーから取得する。サーバーに未設定で、この端末に
+         旧方式の合言葉が残っていれば、それをサーバーへ移して使う。 */
+      function loadPinState() {
+        var st = detailState;
+        if (!st || st.pin.hash !== undefined) return;
+        store
+          .getPin()
+          .then(function (res) {
+            if (detailState !== st) return;
+            var serverHash = res && res.pinHash ? res.pinHash : "";
+            if (SHARED && !serverHash) {
+              var local = loadLocalPinHash();
+              if (local) {
+                st.pin.hash = local;
+                st.pin.loadError = "";
+                store.setPin(local).catch(function () { /* 次回開いたときに再移行する */ });
+                if (st.data) paintDetail();
+                return;
+              }
+            }
+            st.pin.hash = serverHash;
+            st.pin.loadError = "";
+            if (st.data) paintDetail();
+          })
+          .catch(function () {
+            if (detailState !== st) return;
+            st.pin.loadError =
+              "合言葉を確認できませんでした。通信状態を確認して、もう一度お試しください。";
+            if (st.data) paintDetail();
+          });
+      }
+
       /* ================================================================
          Views
          ================================================================ */
@@ -1275,11 +1412,11 @@
       /* ---------- site form (create / edit) ---------- */
 
       function siteFormHtml(f, isNew) {
-        var statusChips = chipGroup("ステータス", STATUSES, f.status, "status-val");
-        var sourceChips = chipGroup(
-          "依頼元", SOURCES, SOURCES.indexOf(f.source) !== -1 ? f.source : "個人", "source-val"
-        );
+        var kind = sourceKind(f.source);
+        var statusChips = chipGroup("工事の状態", STATUSES, f.status, "status-val");
+        var sourceChips = chipGroup("依頼元", SOURCES, kind, "source-val");
         var html = '<form id="site-form" novalidate><div class="form-grid">';
+        html += '<h4 class="form-section-title">お客様の情報</h4>';
         html += fieldHtml(
           "現場名（必須）",
           '<input class="input" name="name" value="' + esc(f.name) +
@@ -1288,16 +1425,22 @@
         );
         html += '<div class="form-grid two">';
         html += fieldHtml(
+          "日付",
+          '<input class="input" name="request_date" type="date" aria-label="日付" value="' +
+            esc(f.request_date || "") + '">',
+          "仕事を受けた日"
+        );
+        html += fieldHtml(
           "お客様名",
           '<input class="input" name="client_name" value="' + esc(f.client_name) +
             '" placeholder="佐藤 太郎">'
         );
+        html += "</div>";
         html += fieldHtml(
           "電話番号",
           '<input class="input" name="phone" type="tel" value="' + esc(f.phone) +
             '" placeholder="090-0000-0000">'
         );
-        html += "</div>";
         html += fieldHtml(
           "住所",
           '<input class="input" name="address" id="site-address" value="' +
@@ -1312,24 +1455,37 @@
               icon("mappin", 18) + " 入力した住所を地図で確認する</a>"
             : "") +
           "</p>";
-        html += '<div class="form-grid two">';
+        html += fieldHtml(
+          "その他のお客様情報",
+          '<textarea class="input" name="client_info" rows="2" placeholder="例：留守がちなので、行く前に電話する">' +
+            esc(f.client_info) + "</textarea>"
+        );
+        html += '<h4 class="form-section-title">工事の内容</h4>';
         html += fieldHtml(
           "工事内容",
           '<input class="input" name="work_type" value="' + esc(f.work_type) +
             '" placeholder="外壁塗装・屋根塗装など">'
         );
         html +=
-          '<div class="field"><span class="field-label">ステータス</span>' +
-          statusChips +
-          '<input type="hidden" name="status" id="site-status" value="' +
-          esc(f.status) + '"></div>';
-        html += "</div>";
-        html +=
           '<div class="field"><span class="field-label">依頼元</span>' +
           sourceChips +
           '<input type="hidden" name="source" id="site-source" value="' +
-          esc(SOURCES.indexOf(f.source) !== -1 ? f.source : "個人") + '">' +
-          '<span class="field-hint">個人のお客様からの依頼か、不動産屋さんからの依頼かを選んでください</span></div>';
+          esc(kind) + '">' +
+          '<span class="field-hint">個人のお客様からの依頼か、会社（不動産屋など）からの依頼かを選んでください</span></div>';
+        html +=
+          '<div class="field"><span class="field-label" id="requester-label">' +
+          (kind === "個人"
+            ? "個人名（依頼した人の名前）"
+            : "企業名（会社・不動産屋の名前）") +
+          '</span><input class="input" name="requester_name" id="requester-name" value="' +
+          esc(f.requester_name) +
+          '" placeholder="' +
+          (kind === "個人" ? "例：佐藤 太郎" : "例：〇〇不動産") + '"></div>';
+        html +=
+          '<div class="field"><span class="field-label">工事の状態</span>' +
+          statusChips +
+          '<input type="hidden" name="status" id="site-status" value="' +
+          esc(f.status) + '"></div>';
         html += '<div class="form-grid dates">';
         html += fieldHtml(
           "着工日",
@@ -1373,15 +1529,27 @@
           });
         });
         var sourceInput = document.getElementById("site-source");
+        var reqLabel = document.getElementById("requester-label");
+        var reqInput = document.getElementById("requester-name");
         form.querySelectorAll("[data-source-val]").forEach(function (btn) {
           btn.addEventListener("click", function () {
-            sourceInput.value = btn.getAttribute("data-source-val");
+            var v = btn.getAttribute("data-source-val");
+            sourceInput.value = v;
             form.querySelectorAll("[data-source-val]").forEach(function (b) {
               b.setAttribute(
                 "aria-pressed",
                 b === btn ? "true" : "false"
               );
             });
+            if (reqLabel && reqInput) {
+              if (v === "個人") {
+                reqLabel.textContent = "個人名（依頼した人の名前）";
+                reqInput.placeholder = "例：佐藤 太郎";
+              } else {
+                reqLabel.textContent = "企業名（会社・不動産屋の名前）";
+                reqInput.placeholder = "例：〇〇不動産";
+              }
+            }
           });
         });
         var addressInput = document.getElementById("site-address");
@@ -1414,6 +1582,9 @@
             phone: String(fd.get("phone") || "").trim(),
             work_type: String(fd.get("work_type") || "").trim(),
             source: String(fd.get("source") || "個人"),
+            request_date: String(fd.get("request_date") || "") || null,
+            requester_name: String(fd.get("requester_name") || "").trim(),
+            client_info: String(fd.get("client_info") || "").trim(),
             status: String(fd.get("status") || "相談中"),
             start_date: String(fd.get("start_date") || "") || null,
             end_date: String(fd.get("end_date") || "") || null,
@@ -1435,6 +1606,7 @@
         return {
           name: "", client_name: "", address: "", phone: "", work_type: "",
           source: "個人",
+          request_date: todayStr(), requester_name: "", client_info: "",
           status: "相談中", start_date: "", end_date: "", notes: "",
         };
       }
@@ -1536,7 +1708,7 @@
         var reg = fmtRegDate(site.created_at || site.updated_at);
         var parts = [];
         if (reg) parts.push("登録日：" + reg);
-        if (site.source) parts.push("依頼元：" + site.source);
+        if (site.source) parts.push("依頼元：" + site.source + (site.requester_name ? "（" + site.requester_name + "）" : ""));
         if (site.client_name) parts.push("お客様：" + site.client_name);
         if (site.work_type) parts.push("工事内容：" + site.work_type);
         if (site.address) parts.push("住所：" + site.address);
@@ -1942,6 +2114,208 @@
           });
       }
 
+      /* ---------- before / after ---------- */
+
+      function baPairs(photos) {
+        function byStage(stage) {
+          return photos
+            .filter(function (p) { return p.stage === stage; })
+            .slice()
+            .sort(function (a, b) {
+              if (a.taken_on !== b.taken_on)
+                return a.taken_on < b.taken_on ? -1 : 1;
+              return a.id - b.id;
+            });
+        }
+        var befores = byStage("施工前");
+        var afters = byStage("施工後");
+        var n = Math.max(befores.length, afters.length);
+        var pairs = [];
+        for (var i = 0; i < n; i++) {
+          pairs.push({ before: befores[i] || null, after: afters[i] || null });
+        }
+        return pairs;
+      }
+
+      function baCellHtml(p, kind) {
+        var label = kind === "before" ? "工事の前" : "工事の後";
+        var html =
+          '<figure class="ba-cell"><span class="ba-tag ' + kind + '">' +
+          label + "</span>";
+        if (p) {
+          html +=
+            '<img src="' + esc(p.url) + '" alt="' + label +
+            'の写真" loading="lazy"><figcaption>' +
+            '<span class="ba-date num">' + esc(fmtDate(p.taken_on)) + "</span>" +
+            (p.comment
+              ? '<div class="ba-comment">' + esc(p.comment) + "</div>"
+              : "") +
+            "</figcaption>";
+        } else {
+          html +=
+            '<div class="ba-none">写真なし</div>' +
+            "<figcaption>まだ写真がありません</figcaption>";
+        }
+        return html + "</figure>";
+      }
+
+      function baSectionHtml(photos) {
+        var pairs = baPairs(photos);
+        var html =
+          '<section class="section"><h3 class="section-title">' +
+          icon("camera", 24) + "工事の前と後（ビフォーアフター）</h3>";
+        if (pairs.length === 0) {
+          html +=
+            '<p class="empty-box" style="padding:2rem 1rem;color:var(--dim)">「施工前」と「施工後」の写真を入れると、ここで並べて見比べられます。</p>';
+        } else {
+          pairs.forEach(function (pr) {
+            html +=
+              '<div class="ba-pair">' +
+              baCellHtml(pr.before, "before") +
+              baCellHtml(pr.after, "after") +
+              "</div>";
+          });
+        }
+        return html + "</section>";
+      }
+
+      function printBaCellHtml(p, label) {
+        if (!p) {
+          return (
+            '<figure class="print-photo"><figcaption><span style="font-weight:700">' +
+            label + '</span>：写真なし</figcaption></figure>'
+          );
+        }
+        return (
+          '<figure class="print-photo"><img src="' + esc(p.url) + '" alt="' +
+          label + 'の写真"><figcaption><span style="font-weight:700">' +
+          label + '</span> <span class="num">' + esc(fmtDate(p.taken_on)) +
+          "</span>" +
+          (p.comment ? '<span class="c">' + esc(p.comment) + "</span>" : "") +
+          "</figcaption></figure>"
+        );
+      }
+
+      function printBaSectionHtml(photos) {
+        var pairs = baPairs(photos);
+        if (pairs.length === 0) return "";
+        var html =
+          '<h4 style="font-size:1.125rem;font-weight:900;margin:1.5rem 0 0">工事の前と後</h4>' +
+          '<div class="print-photos">';
+        pairs.forEach(function (pr) {
+          html +=
+            printBaCellHtml(pr.before, "工事の前") +
+            printBaCellHtml(pr.after, "工事の後");
+        });
+        return html + "</div>";
+      }
+
+      /* ---------- estimate PIN lock ---------- */
+
+      function pinCardHtml() {
+        var pin = detailState.pin;
+        if (pin.loadError) {
+          return (
+            '<div class="card" style="text-align:center">' +
+            '<p style="font-size:1.2rem;font-weight:900;margin:0">見積りは社長専用です</p>' +
+            '<p class="err" role="alert" style="margin:0.75rem 0 0">' +
+            esc(pin.loadError) + "</p>" +
+            '<div class="pin-actions">' +
+            '<button type="button" class="btn-primary" id="pin-retry" style="min-height:3.5rem;font-size:1.2rem">もう一度試す</button>' +
+            "</div></div>"
+          );
+        }
+        if (pin.hash === undefined) {
+          return (
+            '<div class="card" style="text-align:center">' +
+            '<p style="margin:0;color:var(--dim)">合言葉を確認中…</p></div>'
+          );
+        }
+        if (!pin.hash && pin.mode === "unlock") pin.mode = "setup";
+        var texts = {
+          unlock: {
+            title: "見積りは社長専用です",
+            text: "合言葉（数字）を入れてから「開く」を押してください。",
+            action: "開く",
+            cancel: false,
+          },
+          setup: {
+            title: "合言葉を決めてください",
+            text: "見積りは社長だけが見られます。最初に、社長が数字4〜8桁の合言葉を決めて入れてください。一度決めれば、どのスマホでも同じ合言葉で開けます。",
+            action: "次へ",
+            cancel: false,
+          },
+          setup2: {
+            title: "もう一度入れてください",
+            text: "確認のため、同じ合言葉をもう一度入れてください。",
+            action: "これで決める",
+            cancel: true,
+          },
+          change: {
+            title: "合言葉を変えます",
+            text: "いまの合言葉を入れてください。",
+            action: "次へ",
+            cancel: true,
+          },
+          change2: {
+            title: "新しい合言葉",
+            text: "新しい合言葉（数字4〜8桁）を入れてください。",
+            action: "次へ",
+            cancel: true,
+          },
+          change3: {
+            title: "もう一度入れてください",
+            text: "確認のため、新しい合言葉をもう一度入れてください。",
+            action: "これで決める",
+            cancel: true,
+          },
+        };
+        var t = texts[pin.mode] || texts.unlock;
+        var dots = "";
+        var total = Math.max(4, pin.input.length);
+        for (var i = 0; i < total; i++) {
+          dots +=
+            '<span class="pin-dot' +
+            (i < pin.input.length ? " filled" : "") + '"></span>';
+        }
+        var keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "clear"];
+        var keysHtml = "";
+        keys.forEach(function (k) {
+          if (k === "del") {
+            keysHtml +=
+              '<button type="button" class="pin-key text" data-pin-key="del">消す</button>';
+          } else if (k === "clear") {
+            keysHtml +=
+              '<button type="button" class="pin-key text" data-pin-key="clear">全部消す</button>';
+          } else {
+            keysHtml +=
+              '<button type="button" class="pin-key" data-pin-key="' + k + '">' +
+              k + "</button>";
+          }
+        });
+        return (
+          '<div class="card" style="text-align:center">' +
+          '<p style="font-size:1.2rem;font-weight:900;margin:0">' +
+          esc(t.title) + "</p>" +
+          '<p style="margin:0.5rem auto 0;color:var(--dim);max-width:26rem">' +
+          esc(t.text) + "</p>" +
+          '<div class="pin-dots" aria-hidden="true">' + dots + "</div>" +
+          (pin.error
+            ? '<p class="err" role="alert" style="margin:0.25rem 0 0">' +
+              esc(pin.error) + "</p>"
+            : "") +
+          '<div class="pin-pad">' + keysHtml + "</div>" +
+          '<div class="pin-actions">' +
+          '<button type="button" class="btn-primary" id="pin-action" style="min-height:3.5rem;font-size:1.2rem"' +
+          (pin.busy ? " disabled" : "") + ">" +
+          (pin.busy ? "保存中…" : esc(t.action)) + "</button>" +
+          (t.cancel
+            ? '<button type="button" class="btn-ghost" id="pin-cancel">やめる</button>'
+            : "") +
+          "</div></div>"
+        );
+      }
+
       /* ---------- site detail ---------- */
 
       var detailState = null;
@@ -1974,6 +2348,12 @@
           itemEdit: {}, // itemId -> true
           itemError: {}, // itemId -> message
           itemFormError: {}, // estId -> message
+          pin: {
+            mode: "unlock", input: "", error: "", draft: "",
+            hash: undefined, // undefined=読み込み前 / ""=未設定 / 文字列=設定済み
+            busy: false,
+            loadError: "",
+          },
         };
       }
 
@@ -1989,6 +2369,7 @@
             if (!detailState || detailState.siteId !== siteId) return;
             detailState.data = data;
             paintDetail();
+            loadPinState();
           })
           .catch(function () {
             if (!detailState || detailState.siteId !== siteId) return;
@@ -2051,6 +2432,9 @@
                 phone: site.phone,
                 work_type: site.work_type,
                 source: site.source || "個人",
+                request_date: site.request_date || "",
+                requester_name: site.requester_name || "",
+                client_info: site.client_info || "",
                 status: site.status,
                 start_date: site.start_date || "",
                 end_date: site.end_date || "",
@@ -2062,14 +2446,17 @@
         } else {
           html +=
             '<section class="card" style="margin-top:1rem"><dl class="info-list">' +
-            '<div class="row"><dt>登録日</dt><dd class="num" style="font-weight:700">' +
+            '<div class="row"><dt>日付</dt><dd class="num" style="font-weight:700">' +
+            esc(fmtDate(site.request_date)) + "</dd></div>" +
+            '<div class="row"><dt>登録日</dt><dd class="num">' +
             esc(fmtRegDate(site.created_at || site.updated_at) || "—") + "</dd></div>" +
             '<div class="row"><dt>最終更新</dt><dd class="num">' +
             esc(fmtRegDate(site.updated_at) || "—") + "</dd></div>" +
             '<div class="row"><dt>お客様</dt><dd>' +
             esc(site.client_name || "—") + "</dd></div>" +
             '<div class="row"><dt>依頼元</dt><dd>' +
-            (site.source ? sourceChip(site.source) : "—") + "</dd></div>" +
+            (site.source ? sourceChip(site.source) : "—") +
+            (site.requester_name ? " " + esc(site.requester_name) : "") + "</dd></div>" +
             '<div class="row"><dt>電話番号</dt><dd class="num">' +
             (site.phone
               ? '<a href="tel:' + esc(site.phone) +
@@ -2083,6 +2470,10 @@
             '<div class="row"><dt>工期</dt><dd>' +
             esc(fmtDate(site.start_date)) + " 〜 " + esc(fmtDate(site.end_date)) +
             "</dd></div>" +
+            (site.client_info
+              ? '<div class="row wide"><dt>その他</dt><dd>' + esc(site.client_info) +
+                "</dd></div>"
+              : "") +
             (site.notes
               ? '<div class="row wide"><dt>メモ</dt><dd>' + esc(site.notes) +
                 "</dd></div>"
@@ -2104,6 +2495,9 @@
               : "") +
             "</section>";
         }
+
+        /* --- before / after --- */
+        html += baSectionHtml(photos);
 
         /* --- photo upload --- */
         var up = st.upload;
@@ -2187,23 +2581,34 @@
         }
         html += "</section>";
 
-        /* --- estimates --- */
-        html +=
-          '<section class="section"><div class="list-head">' +
-          '<h3 class="section-title" style="margin:0">' +
-          icon("file", 24) + "見積り</h3>" +
-          '<button type="button" class="btn-primary" id="create-estimate">' +
-          icon("plus", 20) + "見積りを作成</button></div>" +
-          (st.estError
-            ? '<p class="err" role="alert">' + esc(st.estError) + "</p>"
-            : "");
-        if (estimates.length === 0) {
+        /* --- estimates (社長専用・合言葉ロック) --- */
+        html += '<section class="section">';
+        if (!estUnlocked) {
           html +=
-            '<p class="empty-box" style="padding:2rem 1rem;color:var(--dim)">まだ見積りがありません。上の「見積りを作成」ボタンから、この現場の見積りを作れます。</p>';
+            '<h3 class="section-title">' + icon("file", 24) +
+            "見積り（社長専用）</h3>" + pinCardHtml();
         } else {
-          estimates.forEach(function (est) {
-            html += estimateCardHtml(est, site);
-          });
+          html +=
+            '<div class="list-head">' +
+            '<h3 class="section-title" style="margin:0">' +
+            icon("file", 24) + "見積り（社長専用）</h3>" +
+            '<button type="button" class="btn-primary" id="create-estimate">' +
+            icon("plus", 20) + "見積りを作成</button></div>" +
+            '<div class="btn-row" style="margin-bottom:1rem">' +
+            '<button type="button" class="btn-ghost" id="pin-change">合言葉を変える</button>' +
+            '<button type="button" class="btn-ghost" id="pin-lock">ロックする（見積りを隠す）</button></div>' +
+            (st.pin.mode !== "unlock" ? pinCardHtml() : "") +
+            (st.estError
+              ? '<p class="err" role="alert">' + esc(st.estError) + "</p>"
+              : "");
+          if (estimates.length === 0) {
+            html +=
+              '<p class="empty-box" style="padding:2rem 1rem;color:var(--dim)">まだ見積りがありません。上の「見積りを作成」ボタンから、この現場の見積りを作れます。</p>';
+          } else {
+            estimates.forEach(function (est) {
+              html += estimateCardHtml(est, site);
+            });
+          }
         }
         html += "</section>";
 
@@ -2690,7 +3095,7 @@
 
         /* estimates */
         var createBtn = document.getElementById("create-estimate");
-        createBtn.addEventListener("click", function () {
+        if (createBtn) createBtn.addEventListener("click", function () {
           createBtn.disabled = true;
           createBtn.textContent = "作成中…";
           store
@@ -2872,6 +3277,134 @@
           });
         });
 
+        /* estimate PIN pad */
+        app.querySelectorAll("[data-pin-key]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var k = btn.getAttribute("data-pin-key");
+            st.pin.error = "";
+            if (k === "del") st.pin.input = st.pin.input.slice(0, -1);
+            else if (k === "clear") st.pin.input = "";
+            else if (st.pin.input.length < 8) st.pin.input += k;
+            paintDetail();
+          });
+        });
+        var pinActionBtn = document.getElementById("pin-action");
+        if (pinActionBtn) {
+          pinActionBtn.addEventListener("click", function () {
+            var pin = st.pin;
+            if (pin.busy) return;
+            var stored = pin.hash || "";
+            function fail(msg) {
+              pin.error = msg;
+              pin.input = "";
+              paintDetail();
+            }
+            if (pin.mode === "unlock") {
+              if (stored && hashPin(pin.input) === stored) {
+                estUnlocked = true;
+                pin.input = "";
+                pin.error = "";
+                pin.draft = "";
+                paintDetail();
+              } else {
+                fail("合言葉がちがいます。もう一度お試しください。");
+              }
+            } else if (pin.mode === "setup" || pin.mode === "change2") {
+              if (pin.input.length < 4) {
+                fail("合言葉は数字4桁以上にしてください。");
+              } else {
+                pin.draft = pin.input;
+                pin.input = "";
+                pin.error = "";
+                pin.mode = pin.mode === "setup" ? "setup2" : "change3";
+                paintDetail();
+              }
+            } else if (pin.mode === "setup2" || pin.mode === "change3") {
+              if (pin.input === pin.draft && pin.input.length >= 4) {
+                var newHash = hashPin(pin.input);
+                pin.busy = true;
+                pin.error = "";
+                paintDetail();
+                store
+                  .setPin(newHash)
+                  .then(function () {
+                    pin.busy = false;
+                    pin.hash = newHash;
+                    estUnlocked = true;
+                    pin.mode = "unlock";
+                    pin.input = "";
+                    pin.error = "";
+                    pin.draft = "";
+                    paintDetail();
+                  })
+                  .catch(function () {
+                    pin.busy = false;
+                    pin.error =
+                      "合言葉を保存できませんでした。通信状態を確認して、もう一度「これで決める」を押してください。";
+                    paintDetail();
+                  });
+              } else if (pin.mode === "setup2") {
+                pin.mode = "setup";
+                pin.draft = "";
+                fail("2回目の合言葉がちがいました。もう一度、最初から入れてください。");
+              } else {
+                pin.mode = "change2";
+                pin.draft = "";
+                fail("2回目の合言葉がちがいました。新しい合言葉をもう一度入れてください。");
+              }
+            } else if (pin.mode === "change") {
+              if (stored && hashPin(pin.input) === stored) {
+                pin.mode = "change2";
+                pin.input = "";
+                pin.error = "";
+                paintDetail();
+              } else {
+                fail("合言葉がちがいます。もう一度お試しください。");
+              }
+            }
+          });
+        }
+        var pinRetryBtn = document.getElementById("pin-retry");
+        if (pinRetryBtn) {
+          pinRetryBtn.addEventListener("click", function () {
+            st.pin.loadError = "";
+            st.pin.hash = undefined;
+            paintDetail();
+            loadPinState();
+          });
+        }
+        var pinCancelBtn = document.getElementById("pin-cancel");
+        if (pinCancelBtn) {
+          pinCancelBtn.addEventListener("click", function () {
+            st.pin.mode = st.pin.hash ? "unlock" : "setup";
+            st.pin.input = "";
+            st.pin.error = "";
+            st.pin.draft = "";
+            paintDetail();
+          });
+        }
+        var pinChangeBtn = document.getElementById("pin-change");
+        if (pinChangeBtn) {
+          pinChangeBtn.addEventListener("click", function () {
+            st.pin.mode = "change";
+            st.pin.input = "";
+            st.pin.error = "";
+            st.pin.draft = "";
+            paintDetail();
+          });
+        }
+        var pinLockBtn = document.getElementById("pin-lock");
+        if (pinLockBtn) {
+          pinLockBtn.addEventListener("click", function () {
+            estUnlocked = false;
+            st.pin.mode = "unlock";
+            st.pin.input = "";
+            st.pin.error = "";
+            st.pin.draft = "";
+            paintDetail();
+          });
+        }
+
         /* delete site */
         var delBtn = document.getElementById("delete-site");
         if (delBtn) {
@@ -2962,8 +3495,14 @@
               esc(fmtRegDate(site.updated_at) || "—") + "</td></tr>" +
               "<tr><th>お客様</th><td>" + esc(site.client_name || "—") +
               "</td><th>ステータス</th><td>" + esc(site.status) + "</td></tr>" +
-              "<tr><th>依頼元</th><td colspan=\"3\">" +
-              esc(site.source || "—") + "</td></tr>" +
+              "<tr><th>日付</th><td class=\"num\">" +
+              esc(fmtDate(site.request_date)) +
+              "</td><th>依頼元</th><td>" +
+              esc(site.source || "—") +
+              (site.requester_name
+                ? "（" + esc(site.requester_name) + "）"
+                : "") +
+              "</td></tr>" +
               "<tr><th>住所</th><td>" + esc(site.address || "—") +
               '</td><th>電話番号</th><td class="num">' +
               esc(site.phone || "—") + "</td></tr>" +
@@ -2971,11 +3510,16 @@
               "</td><th>工期</th><td>" +
               esc(fmtDate(site.start_date)) + " 〜 " +
               esc(fmtDate(site.end_date)) + "</td></tr>" +
+              (site.client_info
+                ? "<tr><th>お客様情報</th><td colspan=\"3\" style=\"white-space:pre-wrap\">" +
+                  esc(site.client_info) + "</td></tr>"
+                : "") +
               (site.notes
                 ? "<tr><th>メモ</th><td colspan=\"3\" style=\"white-space:pre-wrap\">" +
                   esc(site.notes) + "</td></tr>"
                 : "") +
               "</tbody></table>" +
+              printBaSectionHtml(photos) +
               '<h4 style="font-size:1.125rem;font-weight:900;margin:1.5rem 0 0">写真記録 ' +
               '<span class="num" style="font-size:0.875rem;color:var(--dim)">' +
               photos.length + " 枚</span></h4>";
@@ -3027,6 +3571,13 @@
           .getSite(siteId)
           .then(function (data) {
             if (view.kind !== "printEstimate" || view.siteId !== siteId) return;
+            if (!estUnlocked) {
+              app.innerHTML =
+                printToolbarHtml() +
+                '<div class="center-note"><p>見積りは社長専用です。現場のページで合言葉を入れてから開いてください。</p></div>';
+              bindPrintToolbar(siteId);
+              return;
+            }
             var site = data.site;
             var est = null;
             data.estimates.forEach(function (e) {
