@@ -1,0 +1,3119 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <script>window.GENBA_API_URL="https://onozuka-genba.y-sayama2525.workers.dev/onozuka-genba-2026";</script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>現場記録（共有版）｜ONOZUKA TOSOU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #faf8f4;
+        --surface: #ffffff;
+        --surface-alt: #f1eee7;
+        --text: #23272b;
+        --dim: #6d7278;
+        --border: #ddd8ce;
+        --accent: #e85d04;
+        --accent-ink: #ffffff;
+        --ok: #1f6f5c;
+        --navy: #16307a;
+        --sky: #2f9be8;
+        --sky-light: #bcd8f7;
+        --danger: #b3261e;
+        --danger-border: #e5b4b0;
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17181a;
+          --surface: #222427;
+          --surface-alt: #2b2d30;
+          --text: #f2f0ea;
+          --dim: #a3a8ad;
+          --border: #3a3d40;
+          --accent: #ff7a1a;
+          --accent-ink: #1a1208;
+          --ok: #4cc2a4;
+          --danger: #f2b8b5;
+          --danger-border: #7a3a36;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+          "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      .num {
+        font-family: "Archivo", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+          system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      button, [role="button"], select, summary,
+      input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font: inherit; cursor: pointer; }
+      input, select, textarea { font: inherit; }
+      img { max-width: 100%; }
+      a { color: var(--ok); }
+      :focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+      /* ---------- header ---------- */
+      .site-header {
+        background: var(--navy);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(10, 25, 70, 0.35);
+      }
+      .site-header-inner {
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+      }
+      .brand-mark { flex: none; }
+      .brand-text { line-height: 1.15; min-width: 0; }
+      .brand-yuugen {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.35em;
+        color: var(--sky-light);
+      }
+      .brand-name {
+        margin: 0;
+        font-size: 2.4rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        line-height: 1.1;
+      }
+      .brand-romaji {
+        margin: 0.15rem 0 0;
+        font-family: "Archivo", sans-serif;
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: 0.42em;
+        color: #fff;
+      }
+      .brand-romaji .tosou { color: var(--sky); }
+      @media (min-width: 640px) {
+        .brand-name { font-size: 3rem; }
+        .brand-romaji { font-size: 1.25rem; }
+      }
+      .header-badge {
+        margin-left: auto;
+        background: var(--sky);
+        color: #fff;
+        font-weight: 900;
+        letter-spacing: 0.2em;
+        border-radius: 999px;
+        padding: 0.45rem 1.1rem;
+        font-size: 1rem;
+        white-space: nowrap;
+      }
+      .header-stripe { height: 6px; background: var(--sky); }
+
+      main { max-width: 64rem; margin: 0 auto; padding: 1rem 1rem 2.5rem; }
+      .site-footer {
+        border-top: 1px solid var(--border);
+        padding: 1rem;
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--dim);
+      }
+      .site-footer .romaji {
+        font-family: "Archivo", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+      }
+
+      /* ---------- common parts ---------- */
+      h2.page-title { font-size: 1.6rem; font-weight: 900; letter-spacing: 0.02em; margin: 0; }
+      h3.section-title {
+        font-size: 1.25rem; font-weight: 900; margin: 0 0 0.75rem;
+        display: flex; align-items: center; gap: 0.5rem;
+      }
+      h3.section-title svg { color: var(--accent); flex: none; }
+      .btn-primary, .btn-ghost, .btn-danger, .btn-map {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: var(--radius);
+        padding: 0.7rem 1.25rem;
+        font-size: 1rem; font-weight: 700;
+        text-decoration: none;
+        border: 1px solid transparent;
+      }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+      .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); font-weight: 600; }
+      .btn-danger { background: var(--surface); color: var(--danger); border-color: var(--danger-border); font-weight: 600; }
+      .btn-map { background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 800; }
+      .btn-primary:disabled, .btn-ghost:disabled, .btn-danger:disabled { opacity: 0.5; }
+      .btn-big { width: 100%; padding: 1rem; font-size: 1.125rem; }
+      .btn-row { display: flex; flex-direction: column; gap: 0.5rem; }
+      @media (min-width: 640px) {
+        .btn-row { flex-direction: row; flex-wrap: wrap; }
+        .btn-row > * { flex: 1 1 auto; }
+      }
+      .input {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--text);
+        padding: 0.7rem 0.75rem;
+        font-size: 1rem;
+      }
+      textarea.input { line-height: 1.5; }
+      .field { display: block; }
+      .field > .field-label { display: block; font-weight: 700; margin-bottom: 0.25rem; }
+      .field > .field-hint { display: block; margin-top: 0.25rem; font-size: 0.875rem; color: var(--dim); }
+      .form-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+      @media (min-width: 640px) { .form-grid.two { grid-template-columns: 1fr 1fr; } }
+      .form-grid.dates { grid-template-columns: 1fr 1fr; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem;
+      }
+      .chip {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 0.5rem 1rem;
+        font-size: 1rem; font-weight: 600;
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+      }
+      .chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .status-chip {
+        display: inline-block; border-radius: 999px; border: 1px solid var(--border);
+        padding: 0.2rem 0.7rem; font-size: 0.875rem; font-weight: 700; white-space: nowrap;
+        background: var(--surface-alt); color: var(--dim);
+      }
+      .status-見積り中 { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+      .status-施工中 { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+      .status-完了 { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+      @media (prefers-color-scheme: dark) {
+        .status-見積り中 { background: rgba(146, 64, 14, 0.35); color: #fde68a; border-color: #92400e; }
+        .status-施工中 { background: rgba(154, 52, 18, 0.35); color: #fed7aa; border-color: #9a3412; }
+        .status-完了 { background: rgba(6, 95, 70, 0.35); color: #a7f3d0; border-color: #065f46; }
+      }
+      .source-chip {
+        display: inline-block; border-radius: 6px; padding: 0.1rem 0.55rem;
+        font-size: 0.8rem; font-weight: 800; white-space: nowrap;
+        border: 1px solid var(--border);
+      }
+      .source-個人 { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+      .source-不動産屋 { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+      @media (prefers-color-scheme: dark) {
+        .source-個人 { background: rgba(7, 89, 133, 0.4); color: #bae6fd; border-color: #075985; }
+        .source-不動産屋 { background: rgba(91, 33, 182, 0.4); color: #ddd6fe; border-color: #5b21b6; }
+      }
+      .stage-chip {
+        display: inline-block; border-radius: 6px; padding: 0.1rem 0.5rem;
+        font-size: 0.75rem; font-weight: 700;
+        background: var(--surface-alt); color: var(--dim);
+      }
+      .stage-施工前 { background: #e0f2fe; color: #075985; }
+      .stage-施工中 { background: #ffedd5; color: #9a3412; }
+      .stage-施工後 { background: #d1fae5; color: #065f46; }
+      @media (prefers-color-scheme: dark) {
+        .stage-施工前 { background: rgba(7, 89, 133, 0.4); color: #bae6fd; }
+        .stage-施工中 { background: rgba(154, 52, 18, 0.4); color: #fed7aa; }
+        .stage-施工後 { background: rgba(6, 95, 70, 0.4); color: #a7f3d0; }
+      }
+      .err { color: #dc2626; font-size: 0.875rem; font-weight: 600; margin: 0.5rem 0 0; }
+      @media (prefers-color-scheme: dark) { .err { color: #fca5a5; } }
+      .step-num {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 1.6rem; height: 1.6rem; border-radius: 999px; flex: none;
+        background: var(--accent); color: var(--accent-ink);
+        font-family: "Archivo", sans-serif; font-weight: 700; font-size: 0.95rem;
+        margin-right: 0.4rem; vertical-align: middle;
+      }
+      .step-label { font-weight: 700; font-size: 1rem; margin: 0 0 0.5rem; }
+      .guide {
+        list-style: none; margin: 0 0 1.25rem; padding: 0.75rem;
+        display: grid; grid-template-columns: 1fr; gap: 0.5rem;
+        background: var(--surface-alt); border: 1px solid var(--border);
+        border-radius: var(--radius); font-weight: 600;
+      }
+      @media (min-width: 640px) { .guide { grid-template-columns: repeat(3, 1fr); } }
+      .guide li { display: flex; align-items: center; gap: 0.5rem; }
+      .guide .step-num { margin-right: 0; width: 1.75rem; height: 1.75rem; }
+      .empty-box {
+        border: 1.5px dashed var(--border); border-radius: var(--radius);
+        background: var(--surface); padding: 2.5rem 1rem; text-align: center;
+      }
+      .empty-box .empty-title { font-size: 1.25rem; font-weight: 800; margin: 0; }
+      .empty-box .empty-text { color: var(--dim); margin: 0.75rem auto 0; max-width: 28rem; text-align: left; line-height: 1.8; }
+      .center-note { padding: 2.5rem 0; text-align: center; color: var(--dim); }
+
+      /* ---------- site list ---------- */
+      .list-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+      .search-wrap { position: relative; margin-bottom: 0.75rem; }
+      .search-wrap svg { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--dim); pointer-events: none; }
+      .search-wrap .input { padding-left: 2.6rem; }
+      .site-grid { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1rem; }
+      @media (min-width: 640px) { .site-grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 1024px) { .site-grid { grid-template-columns: 1fr 1fr 1fr; } }
+      .site-card {
+        display: block; width: 100%; text-align: left; padding: 0; overflow: hidden;
+        background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+        color: var(--text);
+      }
+      .site-card img.cover { width: 100%; height: 10rem; object-fit: cover; display: block; }
+      .site-card .no-photo {
+        height: 10rem; display: flex; align-items: center; justify-content: center;
+        background: var(--surface-alt); color: var(--dim); font-size: 0.875rem; font-weight: 600;
+      }
+      .site-card .card-body { padding: 0.75rem; }
+      .site-card .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+      .site-card .site-name { font-size: 1.125rem; font-weight: 800; line-height: 1.35; }
+      .site-card .meta { color: var(--dim); font-size: 0.9rem; margin-top: 0.25rem; }
+      .site-card .meta svg { vertical-align: -3px; margin-right: 0.25rem; }
+      .site-card .reg-date {
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        margin: 0.45rem 0 0; padding: 0.2rem 0.6rem;
+        background: var(--surface-alt); border: 1px solid var(--border);
+        border-radius: 999px; font-size: 0.82rem; font-weight: 800; color: var(--text);
+      }
+      .site-card .reg-date .label { color: var(--dim); font-weight: 700; }
+      .site-card .detail-rows { margin-top: 0.45rem; display: grid; gap: 0.2rem; }
+      .site-card .detail-rows .meta { margin-top: 0; }
+      .site-card .notes-preview {
+        margin: 0.45rem 0 0; font-size: 0.88rem; color: var(--text);
+        background: var(--surface-alt); border-radius: 6px; padding: 0.45rem 0.6rem;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        white-space: pre-wrap; overflow-wrap: anywhere;
+      }
+      .site-card .notes-preview .label { font-weight: 700; color: var(--dim); }
+      .site-card .card-foot {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 0.25rem 0.75rem; margin-top: 0.5rem;
+      }
+      .site-card .card-foot .photo-count { margin-top: 0; }
+      .site-card .card-foot .updated { font-size: 0.8rem; color: var(--dim); }
+      .site-card .photo-count { font-weight: 700; margin-top: 0.5rem; }
+      .site-card .open-hint {
+        margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border);
+        font-weight: 800; color: var(--accent);
+      }
+
+      /* ---------- date-grouped site list ---------- */
+      .date-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+      .date-group {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); overflow: hidden;
+      }
+      .date-head {
+        display: flex; align-items: center; gap: 0.75rem; width: 100%;
+        background: var(--surface); border: none; color: var(--text);
+        padding: 1rem; text-align: left; min-height: 3.75rem;
+      }
+      .date-head .date-text { font-size: 1.3rem; font-weight: 900; line-height: 1.3; }
+      .date-head .date-count {
+        background: var(--surface-alt); border: 1px solid var(--border);
+        border-radius: 999px; padding: 0.15rem 0.7rem;
+        font-size: 0.9rem; font-weight: 800; color: var(--text); white-space: nowrap;
+      }
+      .date-head .date-hint { color: var(--dim); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+      .date-head .chev { margin-left: auto; color: var(--accent); flex: none; display: inline-flex; transition: transform 0.2s ease; }
+      .date-group.open .date-head .chev { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) {
+        .date-head .chev { transition: none; }
+      }
+      .date-sites { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+      .date-sites li + li { border-top: 1px solid var(--border); }
+      .site-row {
+        display: flex; align-items: center; gap: 0.75rem; width: 100%;
+        background: var(--surface); border: none; color: var(--text);
+        padding: 0.75rem 1rem; text-align: left; min-height: 4rem;
+      }
+      .site-row .thumb {
+        width: 3.5rem; height: 3.5rem; border-radius: 8px;
+        object-fit: cover; flex: none; display: block;
+      }
+      .site-row .thumb-none {
+        width: 3.5rem; height: 3.5rem; border-radius: 8px; flex: none;
+        background: var(--surface-alt); color: var(--dim);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .site-row .row-main { min-width: 0; flex: 1; }
+      .site-row .row-top { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+      .site-row .row-name { font-size: 1.1rem; font-weight: 800; line-height: 1.35; }
+      .site-row .row-meta { display: block; color: var(--dim); font-size: 0.9rem; margin-top: 0.15rem; overflow-wrap: anywhere; }
+      .site-row .row-open { color: var(--accent); font-weight: 800; white-space: nowrap; flex: none; }
+
+      /* ---------- detail ---------- */
+      .detail-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+      .detail-title h2 { font-size: 1.9rem; font-weight: 900; margin: 0; letter-spacing: 0.02em; }
+      .info-list { display: grid; grid-template-columns: 1fr; gap: 0.6rem 1.5rem; margin: 0; }
+      @media (min-width: 640px) { .info-list { grid-template-columns: 1fr 1fr; } }
+      .info-list .row { display: flex; gap: 0.5rem; }
+      .info-list .row.wide { grid-column: 1 / -1; }
+      .info-list dt { width: 5rem; flex: none; font-weight: 600; color: var(--dim); }
+      .info-list dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .section { margin-top: 2rem; }
+      .upload-drop {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
+        border: 2px dashed var(--accent); border-radius: var(--radius);
+        background: var(--surface-alt); padding: 2rem 1rem; text-align: center; cursor: pointer;
+      }
+      .upload-drop svg { color: var(--accent); }
+      .upload-drop .big { font-size: 1.125rem; font-weight: 800; }
+      .upload-drop .small { font-size: 0.875rem; color: var(--dim); }
+      .upload-preview { margin-top: 0.75rem; width: 100%; max-height: 14rem; object-fit: cover; border-radius: var(--radius); }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+      .photo-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+      @media (min-width: 640px) { .photo-grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 1024px) { .photo-grid { grid-template-columns: 1fr 1fr 1fr; } }
+      .photo-card { margin: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+      .photo-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+      .photo-card figcaption { padding: 0.75rem; }
+      .photo-card .photo-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+      .photo-card .photo-date { font-weight: 800; font-size: 0.9rem; }
+      .photo-card .recorder { font-size: 0.75rem; color: var(--dim); }
+      .photo-card .comment { margin: 0.35rem 0 0; font-size: 0.9rem; white-space: pre-wrap; }
+      .day-head {
+        border-left: 4px solid var(--accent); padding-left: 0.5rem;
+        font-weight: 800; margin: 0 0 0.5rem;
+      }
+      .mini-btn-row { display: flex; gap: 0.5rem; margin-top: 0.6rem; flex-wrap: wrap; }
+
+      /* ---------- estimate ---------- */
+      .est-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+      .est-total { font-size: 1.5rem; font-weight: 800; margin: 0; }
+      .est-total .tax-note { font-size: 0.75rem; font-weight: 400; color: var(--dim); margin-left: 0.25rem; }
+      .item-list { margin-top: 0.75rem; border-top: 2px solid var(--border); }
+      .item-row { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+      .item-row .item-name { font-weight: 600; overflow-wrap: anywhere; }
+      .item-row .item-figures { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.2rem; font-size: 0.9rem; }
+      .item-row .item-figures .amount { font-weight: 800; }
+      .item-row .item-ops { margin-top: 0.35rem; display: flex; gap: 1rem; }
+      .text-btn { background: none; border: none; padding: 0.35rem 0.25rem; font-size: 0.875rem; font-weight: 700; text-decoration: underline; color: var(--text); }
+      .text-btn.danger { color: #dc2626; }
+      @media (prefers-color-scheme: dark) { .text-btn.danger { color: #fca5a5; } }
+      .totals { margin: 0.75rem 0 0 auto; max-width: 20rem; font-size: 0.9rem; }
+      .totals .trow { display: flex; justify-content: space-between; padding: 0.15rem 0; }
+      .totals .trow.grand { border-top: 1px solid var(--border); margin-top: 0.25rem; padding-top: 0.4rem; font-size: 1rem; font-weight: 800; }
+      .add-item-box { margin-top: 1rem; border: 1.5px dashed var(--border); border-radius: var(--radius); padding: 0.75rem; }
+      .add-item-box .box-title { font-size: 0.875rem; font-weight: 800; margin: 0 0 0.5rem; }
+      .item-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+      @media (min-width: 640px) { .item-form-grid { grid-template-columns: repeat(4, 1fr); } }
+      .notes-box { margin-top: 0.75rem; background: var(--surface-alt); border-radius: var(--radius); padding: 0.75rem; font-size: 0.9rem; white-space: pre-wrap; }
+
+      /* ---------- print sheets ---------- */
+      .print-sheet {
+        background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+        max-width: 48rem; margin: 0 auto; padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      }
+      @media (min-width: 640px) { .print-sheet { padding: 2.5rem; } }
+      .print-sheet .sheet-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; border-bottom: 4px solid var(--text); padding-bottom: 0.75rem; }
+      .print-sheet .sheet-head.center { display: block; text-align: center; }
+      .print-sheet h2 { font-size: 1.9rem; font-weight: 900; letter-spacing: 0.08em; margin: 0; }
+      .print-sheet .sheet-head.center h2 { letter-spacing: 0.3em; }
+      .print-sheet .issuer { text-align: right; font-size: 0.875rem; font-weight: 700; }
+      .print-sheet .issuer .romaji { font-family: "Archivo", sans-serif; letter-spacing: 0.25em; font-size: 0.75rem; color: var(--dim); }
+      .print-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin-top: 0.75rem; }
+      .print-table th, .print-table td { padding: 0.45rem 0.5rem; vertical-align: top; }
+      .info-table th { width: 5.5rem; text-align: left; font-weight: 600; color: var(--dim); border-bottom: 1px solid var(--border); }
+      .info-table td { border-bottom: 1px solid var(--border); }
+      .est-table th, .est-table td { border: 1px solid var(--border); }
+      .est-table thead th { background: var(--surface-alt); font-weight: 600; text-align: left; }
+      .est-table .r, .info-table .r { text-align: right; }
+      .print-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.75rem; }
+      .print-photos figure { margin: 0; }
+      .print-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--border); border-radius: 4px; display: block; }
+      .print-photos figcaption { font-size: 0.75rem; margin-top: 0.25rem; }
+      .print-photos figcaption .c { display: block; white-space: pre-wrap; }
+      .sheet-foot { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 0.5rem; text-align: right; font-size: 0.75rem; color: var(--dim); }
+      .addressee { border-bottom: 2px solid var(--text); padding-bottom: 0.25rem; font-size: 1.25rem; font-weight: 800; display: inline-block; }
+      .grand-amount { font-size: 1.6rem; font-weight: 900; border-bottom: 2px solid var(--text); padding: 0 0.5rem; }
+
+      @media (max-width: 639px) {
+        .print-sheet h2 { font-size: 1.5rem; }
+        .info-table th { width: 20%; }
+        .info-table td { width: 30%; }
+      }
+
+      @media print {
+        :root {
+          --bg: #ffffff; --surface: #ffffff; --surface-alt: #ffffff;
+          --text: #000000; --dim: #444444; --border: #999999;
+        }
+        body { background: #ffffff !important; }
+        .no-print { display: none !important; }
+        main { max-width: none; padding: 0; }
+        .print-sheet { box-shadow: none; border: none; margin: 0; max-width: none; width: 100%; padding: 0; }
+        .print-photo { break-inside: avoid; }
+        @page { margin: 14mm; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="chrome"></div>
+    <main id="app" aria-live="polite"></main>
+    <div id="chrome-foot"></div>
+
+    <script>
+      "use strict";
+
+      /* ================================================================
+         現場記録（共有版） — （有）小野塚塗装 / ONOZUKA TOSOU
+
+         データの保存先は2通り:
+         1) 共有API: 配布時に window.GENBA_API_URL へ共有APIのベースURLを
+            注入すると、全端末で同じデータを見られる共有モードになる。
+            API は試作品「現場記録」のアクションと同じ形の REST/JSON:
+              GET    {api}/sites                 -> { sites }
+              GET    {api}/sites/:id             -> { site, photos, estimates }
+              POST   {api}/sites                 -> { id }
+              PUT    {api}/sites/:id             -> { ok: true }
+              DELETE {api}/sites/:id             -> { ok: true }
+              POST   {api}/sites/:id/photos      -> { id }   (image は base64)
+              PUT    {api}/photos/:id            -> { ok: true }
+              DELETE {api}/photos/:id            -> { ok: true }
+              POST   {api}/sites/:id/estimates   -> { id }
+              PUT    {api}/estimates/:id         -> { ok: true }
+              DELETE {api}/estimates/:id         -> { ok: true }
+              POST   {api}/estimates/:id/items   -> { id }
+              PUT    {api}/items/:id             -> { ok: true }
+              DELETE {api}/items/:id             -> { ok: true }
+         2) ローカル: API URL が無い場合はこの端末内に保存する
+            （試作品と同じデータを、この端末でのみ扱う形）。
+         ================================================================ */
+
+      var COMPANY = "（有）小野塚塗装";
+      var STATUSES = ["相談中", "見積り中", "施工中", "完了"];
+      var SOURCES = ["個人", "不動産屋"];
+      var STAGES = ["施工前", "施工中", "施工後", "その他"];
+
+      var API_BASE =
+        typeof window.GENBA_API_URL === "string" && window.GENBA_API_URL
+          ? window.GENBA_API_URL.replace(/\/+$/, "")
+          : "";
+      var SHARED = API_BASE !== "";
+
+      /* ---------- helpers ---------- */
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function todayStr() {
+        var d = new Date();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return d.getFullYear() + "-" + m + "-" + day;
+      }
+
+      var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+      function fmtDate(iso) {
+        if (!iso) return "—";
+        var d = new Date(iso + "T00:00:00");
+        if (isNaN(d.getTime())) return iso;
+        return (
+          d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() +
+          "日（" + WEEKDAYS[d.getDay()] + "）"
+        );
+      }
+
+      function fmtShortDate(iso) {
+        var d = new Date(iso + "T00:00:00");
+        if (isNaN(d.getTime())) return iso;
+        return (d.getMonth() + 1) + "/" + d.getDate() + "（" + WEEKDAYS[d.getDay()] + "）";
+      }
+
+      /* 登録日時（ISO日時文字列）から日付部分だけを取り出す */
+      function datePart(v) {
+        if (!v) return "";
+        var s = String(v);
+        var t = s.indexOf("T");
+        if (t !== -1) s = s.slice(0, t);
+        return s.slice(0, 10);
+      }
+
+      /* 登録日表示：created_at が日時でも日付だけを整形する */
+      function fmtRegDate(v) {
+        var d = datePart(v);
+        if (!d) return "";
+        return fmtDate(d);
+      }
+
+      function fmtRegShort(v) {
+        var d = datePart(v);
+        if (!d) return "";
+        return fmtShortDate(d);
+      }
+
+      function yen(n) {
+        return "¥" + Math.round(n).toLocaleString("ja-JP");
+      }
+
+      function num(n) {
+        return Number(n || 0).toLocaleString("ja-JP");
+      }
+
+      function mapsUrl(address) {
+        return (
+          "https://www.google.com/maps/search/?api=1&query=" +
+          encodeURIComponent(address)
+        );
+      }
+
+      function estimateTotals(est) {
+        var subtotal = 0;
+        (est.items || []).forEach(function (it) {
+          subtotal += Math.round(it.quantity * it.unit_price);
+        });
+        var tax = Math.floor((subtotal * est.tax_rate) / 100);
+        return { subtotal: subtotal, tax: tax, total: subtotal + tax };
+      }
+
+      function errMsg(e) {
+        return e && e.message
+          ? e.message
+          : "保存に失敗しました。もう一度お試しください。";
+      }
+
+      /* ---------- icons (inline SVG, Lucide-style strokes) ---------- */
+
+      function icon(name, size) {
+        var s = size || 20;
+        var paths = {
+          camera:
+            '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+          mappin:
+            '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+          phone:
+            '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>',
+          printer:
+            '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/>',
+          pencil:
+            '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+          trash:
+            '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+          plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+          back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+          search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+          chev: '<path d="m6 9 6 6 6-6"/>',
+          file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+        };
+        return (
+          '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" ' +
+          'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+          'stroke-linejoin="round" aria-hidden="true">' + (paths[name] || "") + "</svg>"
+        );
+      }
+
+      function brandMarkSVG() {
+        return (
+          '<svg class="brand-mark" viewBox="0 0 48 52" width="46" height="50" role="img" aria-label="小野塚塗装のマーク">' +
+          '<path d="M24 2 L46 17 L24 24 Z" fill="#7cc4f0"/>' +
+          '<path d="M24 2 L2 17 L24 24 Z" fill="#2f7fd0"/>' +
+          '<path d="M6 19 L24 25 V46 H6 Z" fill="#2f7fd0"/>' +
+          '<path d="M42 19 L24 25 V46 H42 Z" fill="#1d4fa1"/>' +
+          '<path d="M24 25 L19 46 H29 Z" fill="#7cc4f0" opacity="0.85"/>' +
+          '<path d="M21 46 h6 l-1.2 5 a2 2 0 0 1 -3.6 0 Z" fill="#e8eef7"/>' +
+          "</svg>"
+        );
+      }
+
+      /* ---------- image processing ---------- */
+
+      function loadImageEl(src) {
+        return new Promise(function (resolve, reject) {
+          var img = new Image();
+          img.onload = function () { resolve(img); };
+          img.onerror = function () { reject(new Error("画像を読み込めませんでした")); };
+          img.src = src;
+        });
+      }
+
+      function bytesToBase64(bytes) {
+        var binary = "";
+        var chunk = 0x8000;
+        for (var i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(
+            null,
+            bytes.subarray(i, i + chunk)
+          );
+        }
+        return btoa(binary);
+      }
+
+      /** Downscale a picked photo to max 1600px JPEG; returns {dataBase64, mimeType}. */
+      function processImage(file) {
+        var url = URL.createObjectURL(file);
+        return loadImageEl(url)
+          .then(function (img) {
+            var maxDim = 1600;
+            var scale = Math.min(
+              1,
+              maxDim / Math.max(img.naturalWidth, img.naturalHeight)
+            );
+            var w = Math.max(1, Math.round(img.naturalWidth * scale));
+            var h = Math.max(1, Math.round(img.naturalHeight * scale));
+            var canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            var ctx2d = canvas.getContext("2d");
+            if (!ctx2d) throw new Error("画像を処理できませんでした");
+            ctx2d.drawImage(img, 0, 0, w, h);
+            return new Promise(function (resolve) {
+              canvas.toBlob(resolve, "image/jpeg", 0.82);
+            });
+          })
+          .then(function (blob) {
+            if (!blob) throw new Error("画像を処理できませんでした");
+            return blob.arrayBuffer();
+          })
+          .then(function (buf) {
+            return {
+              dataBase64: bytesToBase64(new Uint8Array(buf)),
+              mimeType: "image/jpeg",
+            };
+          })
+          .finally(function () {
+            URL.revokeObjectURL(url);
+          });
+      }
+
+      /* ================================================================
+         Data layer — same interface for API mode and local mode.
+         Shapes mirror the prototype's actions:
+           site:    { id, name, client_name, address, phone, work_type,
+                      status, start_date, end_date, notes,
+                      photo_count, latest_photo_url, created_at, updated_at }
+           photo:   { id, url, taken_on, stage, comment, recorder }
+           estimate:{ id, title, issued_on, issuer, tax_rate, notes,
+                      items: [{ id, name, unit, quantity, unit_price, sort_order }] }
+         ================================================================ */
+
+      var DB = SHARED ? null : createLocalDb();
+
+      function resolveUrl(u) {
+        if (!u) return null;
+        if (/^(https?:|data:|blob:)/.test(u)) return u;
+        return API_BASE + (u.charAt(0) === "/" ? u : "/" + u);
+      }
+
+      function apiFetch(path, options) {
+        var opts = options || {};
+        opts.headers = { "Content-Type": "application/json" };
+        return fetch(API_BASE + path, opts).then(function (res) {
+          return res
+            .json()
+            .catch(function () { return {}; })
+            .then(function (body) {
+              if (!res.ok) {
+                throw new Error(
+                  body && body.error
+                    ? body.error
+                    : "通信に失敗しました（" + res.status + "）"
+                );
+              }
+              return body;
+            });
+        });
+      }
+
+      function normalizeDetail(d) {
+        if (d && d.site) {
+          d.site.latest_photo_url = resolveUrl(d.site.latest_photo_url);
+        }
+        (d.photos || []).forEach(function (p) { p.url = resolveUrl(p.url); });
+        return d;
+      }
+
+      var store = {
+        listSites: function () {
+          if (SHARED) {
+            return apiFetch("/sites").then(function (d) {
+              (d.sites || []).forEach(function (s) {
+                s.latest_photo_url = resolveUrl(s.latest_photo_url);
+              });
+              return d;
+            });
+          }
+          return Promise.resolve(DB.listSites());
+        },
+        getSite: function (id) {
+          if (SHARED) {
+            return apiFetch("/sites/" + id).then(normalizeDetail);
+          }
+          return Promise.resolve(DB.getSite(id));
+        },
+        createSite: function (data) {
+          if (SHARED) {
+            return apiFetch("/sites", {
+              method: "POST",
+              body: JSON.stringify(data),
+            });
+          }
+          return Promise.resolve(DB.createSite(data));
+        },
+        updateSite: function (id, data) {
+          var body = Object.assign({ site_id: id }, data);
+          if (SHARED) {
+            return apiFetch("/sites/" + id, {
+              method: "PUT",
+              body: JSON.stringify(body),
+            });
+          }
+          return Promise.resolve(DB.updateSite(id, data));
+        },
+        deleteSite: function (id) {
+          if (SHARED) return apiFetch("/sites/" + id, { method: "DELETE" });
+          return Promise.resolve(DB.deleteSite(id));
+        },
+        addPhoto: function (siteId, data) {
+          if (SHARED) {
+            return apiFetch("/sites/" + siteId + "/photos", {
+              method: "POST",
+              body: JSON.stringify(data),
+            });
+          }
+          return Promise.resolve(DB.addPhoto(siteId, data));
+        },
+        updatePhoto: function (id, data) {
+          var body = Object.assign({ photo_id: id }, data);
+          if (SHARED) {
+            return apiFetch("/photos/" + id, {
+              method: "PUT",
+              body: JSON.stringify(body),
+            });
+          }
+          return Promise.resolve(DB.updatePhoto(id, data));
+        },
+        deletePhoto: function (id) {
+          if (SHARED) return apiFetch("/photos/" + id, { method: "DELETE" });
+          return Promise.resolve(DB.deletePhoto(id));
+        },
+        createEstimate: function (siteId, data) {
+          var body = Object.assign({ site_id: siteId }, data);
+          if (SHARED) {
+            return apiFetch("/sites/" + siteId + "/estimates", {
+              method: "POST",
+              body: JSON.stringify(body),
+            });
+          }
+          return Promise.resolve(DB.createEstimate(siteId, data));
+        },
+        updateEstimate: function (id, data) {
+          var body = Object.assign({ estimate_id: id }, data);
+          if (SHARED) {
+            return apiFetch("/estimates/" + id, {
+              method: "PUT",
+              body: JSON.stringify(body),
+            });
+          }
+          return Promise.resolve(DB.updateEstimate(id, data));
+        },
+        deleteEstimate: function (id) {
+          if (SHARED) return apiFetch("/estimates/" + id, { method: "DELETE" });
+          return Promise.resolve(DB.deleteEstimate(id));
+        },
+        addItem: function (estId, data) {
+          var body = Object.assign({ estimate_id: estId }, data);
+          if (SHARED) {
+            return apiFetch("/estimates/" + estId + "/items", {
+              method: "POST",
+              body: JSON.stringify(body),
+            });
+          }
+          return Promise.resolve(DB.addItem(estId, data));
+        },
+        updateItem: function (id, data) {
+          var body = Object.assign({ item_id: id }, data);
+          if (SHARED) {
+            return apiFetch("/items/" + id, {
+              method: "PUT",
+              body: JSON.stringify(body),
+            });
+          }
+          return Promise.resolve(DB.updateItem(id, data));
+        },
+        deleteItem: function (id) {
+          if (SHARED) return apiFetch("/items/" + id, { method: "DELETE" });
+          return Promise.resolve(DB.deleteItem(id));
+        },
+      };
+
+      /* ---------- local (on-device) store ---------- */
+
+      function createLocalDb() {
+        var LS_KEY = "onozuka-genba-share-v1";
+        var state;
+        try {
+          var raw = localStorage.getItem(LS_KEY);
+          state = raw
+            ? JSON.parse(raw)
+            : { seq: 1, sites: [], photos: [], estimates: [], items: [] };
+        } catch (e) {
+          state = { seq: 1, sites: [], photos: [], estimates: [], items: [] };
+        }
+        function save() {
+          try {
+            localStorage.setItem(LS_KEY, JSON.stringify(state));
+          } catch (e) {
+            throw new Error(
+              "この端末の保存容量がいっぱいです。古い写真を削除してからお試しください。"
+            );
+          }
+        }
+        function nextId() { return state.seq++; }
+        function nowIso() { return new Date().toISOString(); }
+        function findSite(id) {
+          return state.sites.find(function (s) { return s.id === id; }) || null;
+        }
+        function photosOf(siteId) {
+          return state.photos
+            .filter(function (p) { return p.siteId === siteId; })
+            .slice()
+            .sort(function (a, b) {
+              if (a.takenOn !== b.takenOn) return a.takenOn < b.takenOn ? 1 : -1;
+              return b.id - a.id;
+            });
+        }
+        function siteShape(row) {
+          var ps = photosOf(row.id);
+          var latest = ps[0];
+          return {
+            id: row.id,
+            name: row.name,
+            client_name: row.clientName,
+            address: row.address,
+            phone: row.phone,
+            work_type: row.workType,
+            source: row.source || "",
+            status: row.status,
+            start_date: row.startDate,
+            end_date: row.endDate,
+            notes: row.notes,
+            photo_count: ps.length,
+            latest_photo_url: latest ? latest.dataUrl : null,
+            created_at: row.createdAt || row.updatedAt,
+            updated_at: row.updatedAt,
+          };
+        }
+        function estimatesOf(siteId) {
+          return state.estimates
+            .filter(function (e) { return e.siteId === siteId; })
+            .slice()
+            .sort(function (a, b) {
+              if (a.createdAt !== b.createdAt)
+                return a.createdAt < b.createdAt ? 1 : -1;
+              return b.id - a.id;
+            })
+            .map(function (e) {
+              return {
+                id: e.id,
+                title: e.title,
+                issued_on: e.issuedOn,
+                issuer: e.issuer,
+                tax_rate: e.taxRate,
+                notes: e.notes,
+                created_at: e.createdAt || null,
+                items: state.items
+                  .filter(function (it) { return it.estimateId === e.id; })
+                  .slice()
+                  .sort(function (a, b) {
+                    return a.sortOrder - b.sortOrder || a.id - b.id;
+                  })
+                  .map(function (it) {
+                    return {
+                      id: it.id,
+                      name: it.name,
+                      unit: it.unit,
+                      quantity: it.quantity,
+                      unit_price: it.unitPrice,
+                      sort_order: it.sortOrder,
+                    };
+                  }),
+              };
+            });
+        }
+        return {
+          listSites: function () {
+            var rows = state.sites.slice().sort(function (a, b) {
+              if (a.updatedAt !== b.updatedAt)
+                return a.updatedAt < b.updatedAt ? 1 : -1;
+              return b.id - a.id;
+            });
+            return { sites: rows.map(siteShape) };
+          },
+          getSite: function (id) {
+            var row = findSite(id);
+            if (!row) throw new Error("現場が見つかりませんでした");
+            return {
+              site: siteShape(row),
+              photos: photosOf(id).map(function (p) {
+                return {
+                  id: p.id,
+                  url: p.dataUrl,
+                  taken_on: p.takenOn,
+                  stage: p.stage,
+                  comment: p.comment,
+                  recorder: p.recorder,
+                  created_at: p.createdAt || null,
+                };
+              }),
+              estimates: estimatesOf(id),
+            };
+          },
+          createSite: function (data) {
+            var id = nextId();
+            var now = nowIso();
+            state.sites.push({
+              id: id,
+              name: data.name,
+              clientName: data.client_name || "",
+              address: data.address || "",
+              phone: data.phone || "",
+              workType: data.work_type || "",
+              source: data.source || "",
+              status: data.status || "相談中",
+              startDate: data.start_date || null,
+              endDate: data.end_date || null,
+              notes: data.notes || "",
+              createdAt: now,
+              updatedAt: now,
+            });
+            save();
+            return { id: id };
+          },
+          updateSite: function (id, data) {
+            var row = findSite(id);
+            if (!row) throw new Error("現場が見つかりませんでした");
+            row.name = data.name;
+            row.clientName = data.client_name;
+            row.address = data.address;
+            row.phone = data.phone;
+            row.workType = data.work_type;
+            row.source = data.source || "";
+            row.status = data.status;
+            row.startDate = data.start_date || null;
+            row.endDate = data.end_date || null;
+            row.notes = data.notes;
+            row.updatedAt = nowIso();
+            save();
+            return { ok: true };
+          },
+          deleteSite: function (id) {
+            var estIds = state.estimates
+              .filter(function (e) { return e.siteId === id; })
+              .map(function (e) { return e.id; });
+            state.items = state.items.filter(function (it) {
+              return estIds.indexOf(it.estimateId) === -1;
+            });
+            state.estimates = state.estimates.filter(function (e) {
+              return e.siteId !== id;
+            });
+            state.photos = state.photos.filter(function (p) {
+              return p.siteId !== id;
+            });
+            state.sites = state.sites.filter(function (s) { return s.id !== id; });
+            save();
+            return { ok: true };
+          },
+          addPhoto: function (siteId, data) {
+            if (!findSite(siteId)) throw new Error("現場が見つかりませんでした");
+            var allowed = ["image/jpeg", "image/png", "image/webp"];
+            if (allowed.indexOf(data.image.mimeType) === -1) {
+              throw new Error("対応していない画像形式です（JPEG / PNG / WebP のみ）");
+            }
+            var id = nextId();
+            state.photos.push({
+              id: id,
+              siteId: siteId,
+              dataUrl:
+                "data:" + data.image.mimeType + ";base64," + data.image.dataBase64,
+              takenOn: data.taken_on,
+              stage: data.stage,
+              comment: data.comment || "",
+              recorder: data.recorder || "",
+              createdAt: nowIso(),
+            });
+            var row = findSite(siteId);
+            if (row) row.updatedAt = nowIso();
+            save();
+            return { id: id };
+          },
+          updatePhoto: function (id, data) {
+            var p = state.photos.find(function (x) { return x.id === id; });
+            if (!p) throw new Error("写真が見つかりませんでした");
+            p.takenOn = data.taken_on;
+            p.stage = data.stage;
+            p.comment = data.comment;
+            p.recorder = data.recorder;
+            save();
+            return { ok: true };
+          },
+          deletePhoto: function (id) {
+            state.photos = state.photos.filter(function (p) { return p.id !== id; });
+            save();
+            return { ok: true };
+          },
+          createEstimate: function (siteId, data) {
+            if (!findSite(siteId)) throw new Error("現場が見つかりませんでした");
+            var id = nextId();
+            var now = nowIso();
+            state.estimates.push({
+              id: id,
+              siteId: siteId,
+              title: data.title || "",
+              issuedOn: data.issued_on || null,
+              issuer: data.issuer || "",
+              taxRate: data.tax_rate == null ? 10 : data.tax_rate,
+              notes: data.notes || "",
+              createdAt: now,
+              updatedAt: now,
+            });
+            save();
+            return { id: id };
+          },
+          updateEstimate: function (id, data) {
+            var e = state.estimates.find(function (x) { return x.id === id; });
+            if (!e) throw new Error("見積りが見つかりませんでした");
+            e.title = data.title;
+            e.issuedOn = data.issued_on || null;
+            e.issuer = data.issuer;
+            e.taxRate = data.tax_rate;
+            e.notes = data.notes;
+            e.updatedAt = nowIso();
+            save();
+            return { ok: true };
+          },
+          deleteEstimate: function (id) {
+            state.items = state.items.filter(function (it) {
+              return it.estimateId !== id;
+            });
+            state.estimates = state.estimates.filter(function (e) {
+              return e.id !== id;
+            });
+            save();
+            return { ok: true };
+          },
+          addItem: function (estId, data) {
+            var count = state.items.filter(function (it) {
+              return it.estimateId === estId;
+            }).length;
+            var id = nextId();
+            state.items.push({
+              id: id,
+              estimateId: estId,
+              name: data.name,
+              unit: data.unit || "式",
+              quantity: data.quantity,
+              unitPrice: data.unit_price,
+              sortOrder: count,
+            });
+            save();
+            return { id: id };
+          },
+          updateItem: function (id, data) {
+            var it = state.items.find(function (x) { return x.id === id; });
+            if (!it) throw new Error("明細が見つかりませんでした");
+            it.name = data.name;
+            it.unit = data.unit || "式";
+            it.quantity = data.quantity;
+            it.unitPrice = data.unit_price;
+            save();
+            return { ok: true };
+          },
+          deleteItem: function (id) {
+            state.items = state.items.filter(function (it) { return it.id !== id; });
+            save();
+            return { ok: true };
+          },
+        };
+      }
+
+      /* ---------- recorder name (remembered on this device) ---------- */
+
+      var RECORDER_KEY = "genba-recorder-name";
+      function loadRecorder() {
+        try { return localStorage.getItem(RECORDER_KEY) || ""; } catch (e) { return ""; }
+      }
+      function saveRecorder(name) {
+        try { localStorage.setItem(RECORDER_KEY, name); } catch (e) { /* ignore */ }
+      }
+
+      /* ================================================================
+         Views
+         ================================================================ */
+
+      var app = document.getElementById("app");
+      var view = { kind: "list" };
+
+      function go(v) {
+        view = v;
+        window.scrollTo({ top: 0 });
+        render();
+      }
+
+      function isPrintView() {
+        return view.kind === "printRecord" || view.kind === "printEstimate";
+      }
+
+      function renderChrome() {
+        var chrome = document.getElementById("chrome");
+        var foot = document.getElementById("chrome-foot");
+        if (isPrintView()) {
+          chrome.innerHTML = "";
+          foot.innerHTML = "";
+          return;
+        }
+        chrome.innerHTML =
+          '<header class="site-header"><div class="site-header-inner">' +
+          brandMarkSVG() +
+          '<div class="brand-text">' +
+          '<p class="brand-yuugen">（有）</p>' +
+          '<p class="brand-name">小野塚塗装</p>' +
+          '<p class="brand-romaji">ONOZUKA <span class="tosou">TOSOU</span></p>' +
+          "</div>" +
+          '<p class="header-badge">現場記録</p>' +
+          "</div>" +
+          '<div class="header-stripe" aria-hidden="true"></div></header>';
+        foot.innerHTML =
+          '<footer class="site-footer">' + esc(COMPANY) + " 現場記録<br>" +
+          '<span class="romaji">ONOZUKA TOSOU</span></footer>';
+      }
+
+      function render() {
+        renderChrome();
+        if (view.kind === "list") renderList();
+        else if (view.kind === "detail") renderDetail(view.siteId);
+        else if (view.kind === "printRecord") renderPrintRecord(view.siteId);
+        else if (view.kind === "printEstimate")
+          renderPrintEstimate(view.siteId, view.estimateId);
+      }
+
+      /* ---------- shared partials ---------- */
+
+      function statusChip(status) {
+        return (
+          '<span class="status-chip status-' + esc(status) + '">' +
+          esc(status) + "</span>"
+        );
+      }
+
+      function sourceChip(source) {
+        if (!source) return "";
+        return (
+          '<span class="source-chip source-' + esc(source) + '">依頼元：' +
+          esc(source) + "</span>"
+        );
+      }
+
+      function stageChip(stage) {
+        return (
+          '<span class="stage-chip stage-' + esc(stage) + '">' +
+          esc(stage) + "</span>"
+        );
+      }
+
+      function mapButton(address, extraClass) {
+        if (!address || !address.trim()) return "";
+        return (
+          '<a class="btn-map ' + (extraClass || "") + '" href="' +
+          esc(mapsUrl(address)) + '" target="_blank" rel="noreferrer" ' +
+          'aria-label="住所「' + esc(address) + '」を Google マップで開く">' +
+          icon("mappin", 20) + "地図を開く</a>"
+        );
+      }
+
+      function fieldHtml(label, inner, hint) {
+        return (
+          '<label class="field"><span class="field-label">' + esc(label) +
+          "</span>" + inner +
+          (hint ? '<span class="field-hint">' + esc(hint) + "</span>" : "") +
+          "</label>"
+        );
+      }
+
+      function chipGroup(name, options, current, dataAttr) {
+        var html =
+          '<div class="chip-row" role="group" aria-label="' + esc(name) + '">';
+        options.forEach(function (o) {
+          html +=
+            '<button type="button" class="chip" data-' + dataAttr + '="' +
+            esc(o) + '" aria-pressed="' + (o === current ? "true" : "false") +
+            '">' + esc(o) + "</button>";
+        });
+        return html + "</div>";
+      }
+
+      /* ---------- site form (create / edit) ---------- */
+
+      function siteFormHtml(f, isNew) {
+        var statusChips = chipGroup("ステータス", STATUSES, f.status, "status-val");
+        var sourceChips = chipGroup(
+          "依頼元", SOURCES, SOURCES.indexOf(f.source) !== -1 ? f.source : "個人", "source-val"
+        );
+        var html = '<form id="site-form" novalidate><div class="form-grid">';
+        html += fieldHtml(
+          "現場名（必須）",
+          '<input class="input" name="name" value="' + esc(f.name) +
+            '" placeholder="佐藤様邸">',
+          "例：佐藤様邸、外壁塗装工事など"
+        );
+        html += '<div class="form-grid two">';
+        html += fieldHtml(
+          "お客様名",
+          '<input class="input" name="client_name" value="' + esc(f.client_name) +
+            '" placeholder="佐藤 太郎">'
+        );
+        html += fieldHtml(
+          "電話番号",
+          '<input class="input" name="phone" type="tel" value="' + esc(f.phone) +
+            '" placeholder="090-0000-0000">'
+        );
+        html += "</div>";
+        html += fieldHtml(
+          "住所",
+          '<input class="input" name="address" id="site-address" value="' +
+            esc(f.address) + '" placeholder="新潟県長岡市…">',
+          "住所を入れておくと、現場のページからボタン1つで Google マップが開けます"
+        );
+        html +=
+          '<p id="address-map-link" style="margin:-0.5rem 0 0">' +
+          (f.address.trim()
+            ? '<a href="' + esc(mapsUrl(f.address)) +
+              '" target="_blank" rel="noreferrer" style="font-weight:600">' +
+              icon("mappin", 18) + " 入力した住所を地図で確認する</a>"
+            : "") +
+          "</p>";
+        html += '<div class="form-grid two">';
+        html += fieldHtml(
+          "工事内容",
+          '<input class="input" name="work_type" value="' + esc(f.work_type) +
+            '" placeholder="外壁塗装・屋根塗装など">'
+        );
+        html +=
+          '<div class="field"><span class="field-label">ステータス</span>' +
+          statusChips +
+          '<input type="hidden" name="status" id="site-status" value="' +
+          esc(f.status) + '"></div>';
+        html += "</div>";
+        html +=
+          '<div class="field"><span class="field-label">依頼元</span>' +
+          sourceChips +
+          '<input type="hidden" name="source" id="site-source" value="' +
+          esc(SOURCES.indexOf(f.source) !== -1 ? f.source : "個人") + '">' +
+          '<span class="field-hint">個人のお客様からの依頼か、不動産屋さんからの依頼かを選んでください</span></div>';
+        html += '<div class="form-grid dates">';
+        html += fieldHtml(
+          "着工日",
+          '<input class="input" name="start_date" type="date" aria-label="着工日" value="' +
+            esc(f.start_date || "") + '">'
+        );
+        html += fieldHtml(
+          "完工予定日",
+          '<input class="input" name="end_date" type="date" aria-label="完工予定日" value="' +
+            esc(f.end_date || "") + '">'
+        );
+        html += "</div>";
+        html += fieldHtml(
+          "メモ",
+          '<textarea class="input" name="notes" rows="3" placeholder="建物の状態、色の希望、注意事項など">' +
+            esc(f.notes) + "</textarea>"
+        );
+        html +=
+          '<p class="err" id="site-form-error" role="alert" hidden></p>' +
+          '<div class="btn-row">' +
+          '<button type="submit" class="btn-primary" id="site-form-submit">' +
+          (isNew ? "この内容で現場を追加" : "この内容で保存する") + "</button>" +
+          '<button type="button" class="btn-ghost" id="site-form-cancel">やめる</button>' +
+          "</div></div></form>";
+        return html;
+      }
+
+      function bindSiteForm(onDone, onCancel) {
+        var form = document.getElementById("site-form");
+        if (!form) return;
+        var statusInput = document.getElementById("site-status");
+        form.querySelectorAll("[data-status-val]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            statusInput.value = btn.getAttribute("data-status-val");
+            form.querySelectorAll("[data-status-val]").forEach(function (b) {
+              b.setAttribute(
+                "aria-pressed",
+                b === btn ? "true" : "false"
+              );
+            });
+          });
+        });
+        var sourceInput = document.getElementById("site-source");
+        form.querySelectorAll("[data-source-val]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            sourceInput.value = btn.getAttribute("data-source-val");
+            form.querySelectorAll("[data-source-val]").forEach(function (b) {
+              b.setAttribute(
+                "aria-pressed",
+                b === btn ? "true" : "false"
+              );
+            });
+          });
+        });
+        var addressInput = document.getElementById("site-address");
+        var mapLink = document.getElementById("address-map-link");
+        addressInput.addEventListener("input", function () {
+          var v = addressInput.value.trim();
+          mapLink.innerHTML = v
+            ? '<a href="' + esc(mapsUrl(v)) +
+              '" target="_blank" rel="noreferrer" style="font-weight:600">' +
+              icon("mappin", 18) + " 入力した住所を地図で確認する</a>"
+            : "";
+        });
+        document
+          .getElementById("site-form-cancel")
+          .addEventListener("click", onCancel);
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var fd = new FormData(form);
+          var errEl = document.getElementById("site-form-error");
+          var name = String(fd.get("name") || "").trim();
+          if (!name) {
+            errEl.textContent = "現場名を入力してください（例：佐藤様邸）";
+            errEl.hidden = false;
+            return;
+          }
+          var data = {
+            name: name,
+            client_name: String(fd.get("client_name") || "").trim(),
+            address: String(fd.get("address") || "").trim(),
+            phone: String(fd.get("phone") || "").trim(),
+            work_type: String(fd.get("work_type") || "").trim(),
+            source: String(fd.get("source") || "個人"),
+            status: String(fd.get("status") || "相談中"),
+            start_date: String(fd.get("start_date") || "") || null,
+            end_date: String(fd.get("end_date") || "") || null,
+            notes: String(fd.get("notes") || "").trim(),
+          };
+          var submitBtn = document.getElementById("site-form-submit");
+          submitBtn.disabled = true;
+          submitBtn.textContent = "保存中…";
+          onDone(data).catch(function (e) {
+            errEl.textContent = errMsg(e);
+            errEl.hidden = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = "保存する";
+          });
+        });
+      }
+
+      function emptySiteForm() {
+        return {
+          name: "", client_name: "", address: "", phone: "", work_type: "",
+          source: "個人",
+          status: "相談中", start_date: "", end_date: "", notes: "",
+        };
+      }
+
+      /* ---------- site list ---------- */
+
+      var listState = { adding: false, filter: "すべて", query: "", openDates: {} };
+
+      function renderList() {
+        app.innerHTML =
+          '<div class="list-head"><h2 class="page-title">現場一覧</h2>' +
+          '<button type="button" class="btn-primary" id="toggle-add">' +
+          icon("plus", 20) + (listState.adding ? "閉じる" : "現場を追加") +
+          "</button></div>" +
+          '<ol class="guide">' +
+          '<li><span class="step-num">1</span>日付をタップすると、その日の現場が出ます</li>' +
+          '<li><span class="step-num">2</span>写真を撮って記録する</li>' +
+          '<li><span class="step-num">3</span>住所から地図も開けます</li>' +
+          "</ol>" +
+          '<div id="quick-upload-area"></div>' +
+          '<div id="add-site-area"></div>' +
+          '<div class="search-wrap">' + icon("search", 20) +
+          '<input class="input" id="site-search" type="search" ' +
+          'aria-label="現場を検索" placeholder="現場名・お客様名・住所で検索" value="' +
+          esc(listState.query) + '"></div>' +
+          '<div id="filter-chips"></div>' +
+          '<div id="site-results"><p class="center-note">読み込み中…</p></div>';
+
+        document
+          .getElementById("toggle-add")
+          .addEventListener("click", function () {
+            listState.adding = !listState.adding;
+            renderList();
+          });
+
+        if (listState.adding) {
+          var area = document.getElementById("add-site-area");
+          area.innerHTML =
+            '<section class="card" style="margin-bottom:1.5rem">' +
+            '<h3 class="section-title">新しい現場</h3>' +
+            siteFormHtml(emptySiteForm(), true) + "</section>";
+          bindSiteForm(
+            function (data) {
+              return store.createSite(data).then(function (r) {
+                listState.adding = false;
+                go({ kind: "detail", siteId: r.id });
+              });
+            },
+            function () {
+              listState.adding = false;
+              renderList();
+            }
+          );
+        }
+
+        var searchInput = document.getElementById("site-search");
+        searchInput.addEventListener("input", function () {
+          listState.query = searchInput.value;
+          loadSiteResults();
+        });
+
+        renderFilterChips();
+        loadSiteResults();
+        loadQuickUpload();
+      }
+
+      /* ---------- quick photo upload (top of the list page) ---------- */
+
+      var quickState = {
+        siteId: null,
+        file: null,
+        previewUrl: null,
+        takenOn: todayStr(),
+        stage: "施工中",
+        comment: "",
+        recorder: loadRecorder(),
+        error: "",
+        done: "",
+        busy: false,
+      };
+
+      function loadQuickUpload() {
+        var area = document.getElementById("quick-upload-area");
+        if (!area) return;
+        store
+          .listSites()
+          .then(function (data) {
+            if (!document.getElementById("quick-upload-area")) return;
+            paintQuickUpload(data.sites || []);
+          })
+          .catch(function () {
+            var a = document.getElementById("quick-upload-area");
+            if (a) a.innerHTML = "";
+          });
+      }
+
+      function quickSiteSummaryHtml(site) {
+        if (!site) return "";
+        var reg = fmtRegDate(site.created_at || site.updated_at);
+        var parts = [];
+        if (reg) parts.push("登録日：" + reg);
+        if (site.source) parts.push("依頼元：" + site.source);
+        if (site.client_name) parts.push("お客様：" + site.client_name);
+        if (site.work_type) parts.push("工事内容：" + site.work_type);
+        if (site.address) parts.push("住所：" + site.address);
+        parts.push("写真 " + (site.photo_count || 0) + " 枚");
+        return (
+          '<div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.75rem;font-size:0.9rem;line-height:1.6">' +
+          parts.map(function (p) { return "<div>" + esc(p) + "</div>"; }).join("") +
+          "</div>"
+        );
+      }
+
+      function paintQuickUpload(sites) {
+        var area = document.getElementById("quick-upload-area");
+        if (!area) return;
+        var q = quickState;
+        var html =
+          '<section class="card" style="margin-bottom:1.5rem">' +
+          '<h3 class="section-title">' + icon("camera", 24) +
+          "写真を記録する</h3>";
+        if (sites.length === 0) {
+          html +=
+            '<p style="margin:0 0 1rem">写真は現場ごとに記録します。まず現場を登録してください。</p>' +
+            '<button type="button" class="btn-primary btn-big" id="quick-need-site">' +
+            icon("plus", 20) + "現場を追加する</button>";
+        } else {
+          if (
+            !q.siteId ||
+            !sites.some(function (s) { return s.id === q.siteId; })
+          ) {
+            q.siteId = sites[0].id;
+          }
+          var options = "";
+          sites.forEach(function (s) {
+            var sub = "";
+            if (s.client_name) sub += s.client_name;
+            var rd = fmtRegShort(s.created_at || s.updated_at);
+            if (rd) sub += (sub ? " ・ " : "") + "登録 " + rd;
+            if (s.work_type) sub += (sub ? " ・ " : "") + s.work_type;
+            options +=
+              '<option value="' + s.id + '"' +
+              (s.id === q.siteId ? " selected" : "") + ">" +
+              esc(s.name + (sub ? "（" + sub + "）" : "")) + "</option>";
+          });
+          html +=
+            '<form id="quick-form" novalidate>' +
+            '<p class="step-label"><span class="step-num">1</span>現場をえらぶ</p>' +
+            '<select class="input" id="quick-site" aria-label="写真を記録する現場">' +
+            options + "</select>" +
+            '<div id="quick-site-summary" style="margin-top:0.5rem">' +
+            quickSiteSummaryHtml(
+              sites.find(function (s) { return s.id === q.siteId; }) || sites[0]
+            ) +
+            "</div>" +
+            '<div style="height:1rem"></div>' +
+            '<p class="step-label"><span class="step-num">2</span>写真をえらぶ</p>' +
+            '<label class="upload-drop" for="quick-photo-file">' +
+            icon("camera", 40) +
+            '<span class="big" id="quick-drop-big">' +
+            (q.previewUrl ? "写真を選び直す" : "ここをタップして写真をえらぶ") +
+            "</span>" +
+            '<span class="small">スマホではカメラで撮ることもできます</span></label>' +
+            '<input id="quick-photo-file" type="file" accept="image/jpeg,image/png,image/webp" ' +
+            'aria-label="アップロードする写真" class="sr-only">' +
+            '<img class="upload-preview" id="quick-preview" alt="選択中の写真"' +
+            (q.previewUrl
+              ? ' src="' + q.previewUrl + '"'
+              : " hidden") +
+            ">" +
+            '<div style="height:1rem"></div>' +
+            '<p class="step-label"><span class="step-num">3</span>日付・区分・コメントを入れる</p>' +
+            '<div class="form-grid"><div class="form-grid two">' +
+            fieldHtml(
+              "撮影日",
+              '<input class="input" type="date" id="quick-date" aria-label="撮影日" value="' +
+                esc(q.takenOn) + '">'
+            ) +
+            fieldHtml(
+              "記録者",
+              '<input class="input" id="quick-recorder" value="' +
+                esc(q.recorder) + '" placeholder="例：小野塚">',
+              "記録した人の名前"
+            ) +
+            "</div>" +
+            '<div class="field"><span class="field-label">区分</span>' +
+            chipGroup("写真の区分", STAGES, q.stage, "quick-stage") +
+            "</div>" +
+            fieldHtml(
+              "コメント",
+              '<textarea class="input" id="quick-comment" rows="2" placeholder="例：南面の下塗り完了。ひび割れ補修済み。">' +
+                esc(q.comment) + "</textarea>"
+            ) +
+            "</div>" +
+            '<div style="height:1rem"></div>' +
+            '<p class="step-label"><span class="step-num">4</span>ボタンを押して記録する</p>' +
+            (q.done
+              ? '<p role="status" style="color:var(--ok);font-weight:800;margin:0 0 0.75rem">' +
+                esc(q.done) + "</p>"
+              : "") +
+            (q.error
+              ? '<p class="err" role="alert" style="margin:0 0 0.75rem">' +
+                esc(q.error) + "</p>"
+              : "") +
+            '<button type="submit" class="btn-primary btn-big" id="quick-submit"' +
+            (q.busy ? " disabled" : "") + ">" +
+            icon("camera", 22) +
+            (q.busy ? "記録中…" : "この写真を記録する") +
+            "</button></form>";
+        }
+        html += "</section>";
+        area.innerHTML = html;
+        bindQuickUpload(sites);
+      }
+
+      function bindQuickUpload(sites) {
+        var q = quickState;
+        var needBtn = document.getElementById("quick-need-site");
+        if (needBtn) {
+          needBtn.addEventListener("click", function () {
+            listState.adding = true;
+            renderList();
+            window.scrollTo({ top: 0 });
+          });
+          return;
+        }
+        var form = document.getElementById("quick-form");
+        if (!form) return;
+        var siteSel = document.getElementById("quick-site");
+        siteSel.addEventListener("change", function () {
+          q.siteId = Number(siteSel.value);
+          var sum = document.getElementById("quick-site-summary");
+          if (sum) {
+            sum.innerHTML = quickSiteSummaryHtml(
+              sites.find(function (s) { return s.id === q.siteId; })
+            );
+          }
+        });
+        var fileInput = document.getElementById("quick-photo-file");
+        fileInput.addEventListener("change", function () {
+          var file = fileInput.files && fileInput.files[0];
+          q.error = "";
+          q.done = "";
+          if (q.previewUrl) {
+            URL.revokeObjectURL(q.previewUrl);
+            q.previewUrl = null;
+          }
+          q.file = null;
+          var preview = document.getElementById("quick-preview");
+          var dropBig = document.getElementById("quick-drop-big");
+          if (!file) {
+            if (preview) preview.hidden = true;
+            if (dropBig) dropBig.textContent = "ここをタップして写真をえらぶ";
+            return;
+          }
+          if (
+            ["image/jpeg", "image/png", "image/webp"].indexOf(file.type) === -1
+          ) {
+            q.error = "対応していない画像形式です（JPEG / PNG / WebP のみ）";
+            paintQuickUpload(sites);
+            return;
+          }
+          q.file = file;
+          q.previewUrl = URL.createObjectURL(file);
+          if (preview) {
+            preview.src = q.previewUrl;
+            preview.hidden = false;
+          }
+          if (dropBig) dropBig.textContent = "写真を選び直す";
+        });
+        form.querySelectorAll("[data-quick-stage]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            q.stage = btn.getAttribute("data-quick-stage");
+            form.querySelectorAll("[data-quick-stage]").forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+          });
+        });
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var takenOn = document.getElementById("quick-date").value;
+          var recorder = document.getElementById("quick-recorder").value;
+          var comment = document.getElementById("quick-comment").value;
+          q.takenOn = takenOn;
+          q.recorder = recorder;
+          q.comment = comment;
+          if (!q.siteId) {
+            q.error = "現場を選んでください";
+            paintQuickUpload(sites);
+            return;
+          }
+          if (!q.file) {
+            q.error = "写真を選んでください";
+            paintQuickUpload(sites);
+            return;
+          }
+          if (!takenOn) {
+            q.error = "撮影日を選んでください";
+            paintQuickUpload(sites);
+            return;
+          }
+          q.error = "";
+          q.done = "";
+          q.busy = true;
+          paintQuickUpload(sites);
+          processImage(q.file)
+            .then(function (image) {
+              return store.addPhoto(q.siteId, {
+                taken_on: takenOn,
+                stage: q.stage,
+                comment: comment.trim(),
+                recorder: recorder.trim(),
+                image: image,
+              });
+            })
+            .then(function () {
+              saveRecorder(recorder.trim());
+              if (q.previewUrl) URL.revokeObjectURL(q.previewUrl);
+              q.previewUrl = null;
+              q.file = null;
+              q.comment = "";
+              q.busy = false;
+              q.done = "写真を記録しました。下の現場一覧にも反映されています。";
+              paintQuickUpload(sites);
+              loadSiteResults();
+            })
+            .catch(function (e) {
+              q.busy = false;
+              q.error = errMsg(e);
+              paintQuickUpload(sites);
+            });
+        });
+      }
+
+      function renderFilterChips() {
+        var wrap = document.getElementById("filter-chips");
+        if (!wrap) return;
+        var options = ["すべて"].concat(STATUSES);
+        wrap.innerHTML = chipGroup(
+          "ステータスで絞り込み", options, listState.filter, "filter-val"
+        );
+        wrap.querySelectorAll("[data-filter-val]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            listState.filter = btn.getAttribute("data-filter-val");
+            renderFilterChips();
+            loadSiteResults();
+          });
+        });
+      }
+
+      var listRequestSeq = 0;
+      function loadSiteResults() {
+        var seq = ++listRequestSeq;
+        var box = document.getElementById("site-results");
+        if (!box) return;
+        store
+          .listSites()
+          .then(function (data) {
+            if (seq !== listRequestSeq) return;
+            var box2 = document.getElementById("site-results");
+            if (!box2) return;
+            var all = data.sites || [];
+            var q = listState.query.trim();
+            var filtered = all.filter(function (s) {
+              if (listState.filter !== "すべて" && s.status !== listState.filter)
+                return false;
+              if (!q) return true;
+              return (
+                (s.name || "").indexOf(q) !== -1 ||
+                (s.client_name || "").indexOf(q) !== -1 ||
+                (s.address || "").indexOf(q) !== -1 ||
+                (s.work_type || "").indexOf(q) !== -1 ||
+                (s.notes || "").indexOf(q) !== -1 ||
+                (s.phone || "").indexOf(q) !== -1
+              );
+            });
+            if (all.length === 0) {
+              box2.innerHTML =
+                '<div class="empty-box"><p class="empty-title">まだ現場がありません</p>' +
+                '<p class="empty-text">使い方はかんたんです。<br>' +
+                "1. 右上の「現場を追加」で現場（例：佐藤様邸）を登録<br>" +
+                "2. 現場を開いて、撮った写真とコメントを記録<br>" +
+                "3. 記録は印刷でき、見積りも作れます</p>" +
+                '<button type="button" class="btn-primary" id="empty-add" style="margin-top:1.25rem">' +
+                icon("plus", 20) + "最初の現場を追加する</button></div>";
+              document
+                .getElementById("empty-add")
+                .addEventListener("click", function () {
+                  listState.adding = true;
+                  renderList();
+                  window.scrollTo({ top: 0 });
+                });
+              return;
+            }
+            if (filtered.length === 0) {
+              box2.innerHTML =
+                '<div class="empty-box"><p class="empty-title">条件に合う現場がありません</p>' +
+                '<p style="color:var(--dim);margin:0.5rem 0 0">検索のことばを変えるか、「すべて」を選んでください。</p></div>';
+              return;
+            }
+            /* 登録日ごとにまとめ、日付をタップするとその日の現場が出る形にする */
+            var narrowing =
+              listState.query.trim() !== "" || listState.filter !== "すべて";
+            var groupKeys = [];
+            var byDate = {};
+            filtered.forEach(function (s) {
+              var key = datePart(s.created_at || s.updated_at) || "";
+              if (!byDate[key]) {
+                byDate[key] = [];
+                groupKeys.push(key);
+              }
+              byDate[key].push(s);
+            });
+            groupKeys.sort(function (a, b) {
+              if (a === b) return 0;
+              if (a === "") return 1; /* 登録日が不明なものは最後 */
+              if (b === "") return -1;
+              return a < b ? 1 : -1; /* 新しい日付から */
+            });
+            function groupOpen(key, idx) {
+              if (narrowing) return true; /* 検索・絞り込み中は全部開く */
+              if (
+                Object.prototype.hasOwnProperty.call(listState.openDates, key)
+              ) {
+                return !!listState.openDates[key];
+              }
+              return idx === 0; /* ふだんは一番新しい日付だけ開く */
+            }
+            var html =
+              '<p style="margin:0 0 0.5rem;font-size:0.9rem;color:var(--dim)">' +
+              filtered.length +
+              "件の現場が登録されています。日付をタップすると、その日に登録した現場が出ます。</p>" +
+              '<ul class="date-list">';
+            groupKeys.forEach(function (key, idx) {
+              var open = groupOpen(key, idx);
+              var label = key ? fmtDate(key) : "登録日が不明";
+              html +=
+                '<li class="date-group' + (open ? " open" : "") + '">' +
+                '<button type="button" class="date-head" data-date-key="' +
+                esc(key) + '" aria-expanded="' + (open ? "true" : "false") +
+                '" aria-label="' + esc(label) + "に登録した現場 " +
+                byDate[key].length + '件を' + (open ? "閉じる" : "開く") + '">' +
+                '<span class="date-text num">' + esc(label) + "</span>" +
+                '<span class="date-count num">' + byDate[key].length + "件</span>" +
+                (open
+                  ? ""
+                  : '<span class="date-hint">タップで開く</span>') +
+                '<span class="chev">' + icon("chev", 26) + "</span>" +
+                "</button>";
+              if (open) {
+                html += '<ul class="date-sites">';
+                byDate[key].forEach(function (s) {
+                  var meta = [];
+                  if (s.client_name) meta.push("お客様：" + s.client_name);
+                  if (s.work_type) meta.push(s.work_type);
+                  if (s.address) meta.push(s.address);
+                  meta.push("写真 " + s.photo_count + " 枚");
+                  html +=
+                    '<li><button type="button" class="site-row" data-site-id="' +
+                    s.id + '" aria-label="' + esc(s.name) + " の詳細を開く\">" +
+                    (s.latest_photo_url
+                      ? '<img class="thumb" src="' + esc(s.latest_photo_url) +
+                        '" alt="" loading="lazy">'
+                      : '<span class="thumb-none">' + icon("camera", 22) +
+                        "</span>") +
+                    '<span class="row-main"><span class="row-top">' +
+                    '<span class="row-name">' + esc(s.name) + "</span>" +
+                    statusChip(s.status) +
+                    sourceChip(s.source) + "</span>" +
+                    '<span class="row-meta">' + esc(meta.join(" ・ ")) +
+                    "</span></span>" +
+                    '<span class="row-open">開く →</span>' +
+                    "</button></li>";
+                });
+                html += "</ul>";
+              }
+              html += "</li>";
+            });
+            html += "</ul>";
+            box2.innerHTML = html;
+            box2.querySelectorAll("[data-date-key]").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                var key = btn.getAttribute("data-date-key");
+                var nowOpen = btn.getAttribute("aria-expanded") === "true";
+                listState.openDates[key] = !nowOpen;
+                loadSiteResults();
+              });
+            });
+            box2.querySelectorAll("[data-site-id]").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                go({
+                  kind: "detail",
+                  siteId: Number(btn.getAttribute("data-site-id")),
+                });
+              });
+            });
+          })
+          .catch(function () {
+            if (seq !== listRequestSeq) return;
+            var box3 = document.getElementById("site-results");
+            if (box3) {
+              box3.innerHTML =
+                '<p class="center-note" style="color:#dc2626">読み込みに失敗しました。再度開いてください。</p>';
+            }
+          });
+      }
+
+      /* ---------- site detail ---------- */
+
+      var detailState = null;
+
+      function freshDetailState() {
+        return {
+          data: null,
+          refreshError: "",
+          editingInfo: false,
+          confirmDeleteSite: false,
+          deleteError: "",
+          estError: "",
+          upload: {
+            previewUrl: null,
+            file: null,
+            fileName: "",
+            takenOn: todayStr(),
+            stage: "施工中",
+            comment: "",
+            recorder: loadRecorder(),
+            error: "",
+            busy: false,
+          },
+          photoEdit: {}, // photoId -> true while editing
+          photoConfirm: {}, // photoId -> true while confirming delete
+          photoError: {}, // photoId -> message
+          estMetaEdit: {}, // estId -> true
+          estConfirm: {}, // estId -> true
+          estErrorById: {}, // estId -> message
+          itemEdit: {}, // itemId -> true
+          itemError: {}, // itemId -> message
+          itemFormError: {}, // estId -> message
+        };
+      }
+
+      function renderDetail(siteId) {
+        if (!detailState || detailState.siteId !== siteId) {
+          detailState = freshDetailState();
+          detailState.siteId = siteId;
+        }
+        app.innerHTML = '<p class="center-note">読み込み中…</p>';
+        store
+          .getSite(siteId)
+          .then(function (data) {
+            if (!detailState || detailState.siteId !== siteId) return;
+            detailState.data = data;
+            paintDetail();
+          })
+          .catch(function () {
+            if (!detailState || detailState.siteId !== siteId) return;
+            app.innerHTML =
+              '<div class="center-note"><p style="color:#dc2626">現場を読み込めませんでした。</p>' +
+              '<button type="button" class="btn-ghost" id="load-fail-back" style="margin-top:1rem">一覧に戻る</button></div>';
+            document
+              .getElementById("load-fail-back")
+              .addEventListener("click", function () {
+                go({ kind: "list" });
+              });
+          });
+      }
+
+      function refreshDetail() {
+        var siteId = detailState.siteId;
+        store
+          .getSite(siteId)
+          .then(function (data) {
+            if (!detailState || detailState.siteId !== siteId) return;
+            detailState.data = data;
+            paintDetail();
+          })
+          .catch(function (e) {
+            if (!detailState || detailState.siteId !== siteId) return;
+            detailState.refreshError = errMsg(e);
+            if (detailState.data) paintDetail();
+          });
+      }
+
+      function paintDetail() {
+        var st = detailState;
+        var site = st.data.site;
+        var photos = st.data.photos;
+        var estimates = st.data.estimates;
+
+        var html = "";
+        if (st.refreshError) {
+          html +=
+            '<p class="err" role="alert" style="margin:0 0 1rem">' +
+            esc(st.refreshError) + "</p>";
+          st.refreshError = "";
+        }
+        html +=
+          '<button type="button" class="btn-ghost" id="back-to-list">' +
+          icon("back", 20) + "現場一覧に戻る</button>" +
+          '<div class="detail-title"><h2>' + esc(site.name) + "</h2>" +
+          statusChip(site.status) + "</div>";
+
+        /* --- site info --- */
+        if (st.editingInfo) {
+          html +=
+            '<section class="card" style="margin-top:1rem">' +
+            '<h3 class="section-title">現場情報を編集</h3>' +
+            siteFormHtml(
+              {
+                name: site.name,
+                client_name: site.client_name,
+                address: site.address,
+                phone: site.phone,
+                work_type: site.work_type,
+                source: site.source || "個人",
+                status: site.status,
+                start_date: site.start_date || "",
+                end_date: site.end_date || "",
+                notes: site.notes,
+              },
+              false
+            ) +
+            "</section>";
+        } else {
+          html +=
+            '<section class="card" style="margin-top:1rem"><dl class="info-list">' +
+            '<div class="row"><dt>登録日</dt><dd class="num" style="font-weight:700">' +
+            esc(fmtRegDate(site.created_at || site.updated_at) || "—") + "</dd></div>" +
+            '<div class="row"><dt>最終更新</dt><dd class="num">' +
+            esc(fmtRegDate(site.updated_at) || "—") + "</dd></div>" +
+            '<div class="row"><dt>お客様</dt><dd>' +
+            esc(site.client_name || "—") + "</dd></div>" +
+            '<div class="row"><dt>依頼元</dt><dd>' +
+            (site.source ? sourceChip(site.source) : "—") + "</dd></div>" +
+            '<div class="row"><dt>電話番号</dt><dd class="num">' +
+            (site.phone
+              ? '<a href="tel:' + esc(site.phone) +
+                '" style="font-weight:600">' + esc(site.phone) + "</a>"
+              : "—") +
+            "</dd></div>" +
+            '<div class="row wide"><dt>住所</dt><dd>' +
+            esc(site.address || "—") + "</dd></div>" +
+            '<div class="row"><dt>工事内容</dt><dd>' +
+            esc(site.work_type || "—") + "</dd></div>" +
+            '<div class="row"><dt>工期</dt><dd>' +
+            esc(fmtDate(site.start_date)) + " 〜 " + esc(fmtDate(site.end_date)) +
+            "</dd></div>" +
+            (site.notes
+              ? '<div class="row wide"><dt>メモ</dt><dd>' + esc(site.notes) +
+                "</dd></div>"
+              : "") +
+            "</dl>" +
+            '<div class="btn-row" style="margin-top:1.25rem">' +
+            mapButton(site.address) +
+            (site.phone
+              ? '<a class="btn-ghost" href="tel:' + esc(site.phone) + '">' +
+                icon("phone", 20) + "電話をかける</a>"
+              : "") +
+            '<button type="button" class="btn-primary" id="go-print-record">' +
+            icon("printer", 20) + "記録を表示・印刷</button>" +
+            '<button type="button" class="btn-ghost" id="edit-info">' +
+            icon("pencil", 20) + "現場情報を編集</button>" +
+            "</div>" +
+            (site.address
+              ? '<p style="margin:0.5rem 0 0;font-size:0.875rem;color:var(--dim)">「地図を開く」を押すと Google マップで住所が表示されます。道順の確認にどうぞ。</p>'
+              : "") +
+            "</section>";
+        }
+
+        /* --- photo upload --- */
+        var up = st.upload;
+        html +=
+          '<section class="section"><h3 class="section-title">' +
+          icon("camera", 24) + "写真を追加する</h3>" +
+          '<div class="card"><form id="upload-form" novalidate>' +
+          '<p class="step-label"><span class="step-num">1</span>写真をえらぶ</p>' +
+          '<label class="upload-drop" for="photo-file">' +
+          icon("camera", 40) +
+          '<span class="big">' +
+          (up.previewUrl ? "写真を選び直す" : "ここをタップして写真をえらぶ") +
+          "</span>" +
+          '<span class="small">スマホではカメラで撮ることもできます</span></label>' +
+          '<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" ' +
+          'aria-label="アップロードする写真" class="sr-only">' +
+          (up.previewUrl
+            ? '<img class="upload-preview" src="' + up.previewUrl + '" alt="選択中の写真">'
+            : "") +
+          '<div style="height:1rem"></div>' +
+          '<p class="step-label"><span class="step-num">2</span>日付・区分・コメントを入れる</p>' +
+          '<div class="form-grid"><div class="form-grid two">' +
+          fieldHtml(
+            "撮影日",
+            '<input class="input" type="date" id="up-date" aria-label="撮影日" value="' +
+              esc(up.takenOn) + '">'
+          ) +
+          fieldHtml(
+            "記録者",
+            '<input class="input" id="up-recorder" value="' +
+              esc(up.recorder) + '" placeholder="例：小野塚">',
+            "記録した人の名前"
+          ) +
+          "</div>" +
+          '<div class="field"><span class="field-label">区分</span>' +
+          chipGroup("写真の区分", STAGES, up.stage, "up-stage") +
+          "</div>" +
+          fieldHtml(
+            "コメント",
+            '<textarea class="input" id="up-comment" rows="2" placeholder="例：南面の下塗り完了。ひび割れ補修済み。">' +
+              esc(up.comment) + "</textarea>"
+          ) +
+          "</div>" +
+          '<div style="height:1rem"></div>' +
+          '<p class="step-label"><span class="step-num">3</span>ボタンを押して記録する</p>' +
+          (up.error
+            ? '<p class="err" role="alert">' + esc(up.error) + "</p>"
+            : "") +
+          '<button type="submit" class="btn-primary btn-big" id="up-submit"' +
+          (up.busy ? " disabled" : "") + ">" +
+          icon("camera", 22) + (up.busy ? "記録中…" : "この写真を記録する") +
+          "</button></form></div></section>";
+
+        /* --- photo records --- */
+        html +=
+          '<section class="section"><h3 class="section-title">写真記録 ' +
+          '<span class="num" style="font-size:1rem;color:var(--dim)">' +
+          photos.length + " 枚</span></h3>";
+        if (photos.length === 0) {
+          html +=
+            '<p class="empty-box" style="padding:2rem 1rem;color:var(--dim)">まだ写真がありません。上の「写真を追加する」から、今日の現場写真を記録してください。</p>';
+        } else {
+          var groups = [];
+          var byDate = {};
+          photos.forEach(function (p) {
+            if (!byDate[p.taken_on]) {
+              byDate[p.taken_on] = [];
+              groups.push(p.taken_on);
+            }
+            byDate[p.taken_on].push(p);
+          });
+          groups.forEach(function (date) {
+            html +=
+              '<div style="margin-bottom:1.5rem"><h4 class="day-head num">' +
+              esc(fmtDate(date)) + '</h4><div class="photo-grid">';
+            byDate[date].forEach(function (p) {
+              html += photoCardHtml(p);
+            });
+            html += "</div></div>";
+          });
+        }
+        html += "</section>";
+
+        /* --- estimates --- */
+        html +=
+          '<section class="section"><div class="list-head">' +
+          '<h3 class="section-title" style="margin:0">' +
+          icon("file", 24) + "見積り</h3>" +
+          '<button type="button" class="btn-primary" id="create-estimate">' +
+          icon("plus", 20) + "見積りを作成</button></div>" +
+          (st.estError
+            ? '<p class="err" role="alert">' + esc(st.estError) + "</p>"
+            : "");
+        if (estimates.length === 0) {
+          html +=
+            '<p class="empty-box" style="padding:2rem 1rem;color:var(--dim)">まだ見積りがありません。上の「見積りを作成」ボタンから、この現場の見積りを作れます。</p>';
+        } else {
+          estimates.forEach(function (est) {
+            html += estimateCardHtml(est, site);
+          });
+        }
+        html += "</section>";
+
+        /* --- delete site --- */
+        html +=
+          '<section class="section" style="border-top:1px solid var(--border);padding-top:1rem">';
+        if (st.confirmDeleteSite) {
+          html +=
+            '<div class="mini-btn-row" style="align-items:center;margin-top:0">' +
+            '<p style="font-size:0.875rem;font-weight:600;margin:0">この現場と写真・見積りをすべて削除します。よろしいですか？</p>' +
+            '<button type="button" class="btn-danger" id="delete-site-yes">削除する</button>' +
+            '<button type="button" class="btn-ghost" id="delete-site-no">やめる</button></div>';
+        } else {
+          html +=
+            '<button type="button" class="btn-danger" id="delete-site">' +
+            icon("trash", 20) + "この現場を削除</button>";
+        }
+        if (st.deleteError) {
+          html += '<p class="err" role="alert">' + esc(st.deleteError) + "</p>";
+        }
+        html += "</section>";
+
+        app.innerHTML = html;
+        bindDetail(site);
+      }
+
+      function photoCardHtml(p) {
+        var st = detailState;
+        var html =
+          '<figure class="photo-card"><img src="' + esc(p.url) + '" alt="' +
+          esc(p.comment || p.taken_on + " の現場写真") + '" loading="lazy">' +
+          "<figcaption>" +
+          '<div class="photo-meta"><span class="photo-date num">' +
+          esc(fmtShortDate(p.taken_on)) + "</span>" +
+          stageChip(p.stage) +
+          (p.recorder
+            ? '<span class="recorder">記録：' + esc(p.recorder) + "</span>"
+            : "") +
+          "</div>" +
+          (p.created_at && fmtRegDate(p.created_at)
+            ? '<p style="margin:0.25rem 0 0;font-size:0.8rem;color:var(--dim)">登録日：' +
+              esc(fmtRegDate(p.created_at)) + "（撮影日：" +
+              esc(fmtDate(p.taken_on)) + "）</p>"
+            : '<p style="margin:0.25rem 0 0;font-size:0.8rem;color:var(--dim)">撮影日：' +
+              esc(fmtDate(p.taken_on)) + "</p>") +
+          (p.comment
+            ? '<p class="comment">' + esc(p.comment) + "</p>"
+            : "");
+        if (st.photoEdit[p.id]) {
+          html +=
+            '<form class="photo-edit-form" data-photo-id="' + p.id +
+            '" style="margin-top:0.75rem"><div class="form-grid">' +
+            '<div class="form-grid two">' +
+            fieldHtml(
+              "撮影日",
+              '<input class="input" type="date" name="taken_on" aria-label="撮影日" value="' +
+                esc(p.taken_on) + '">'
+            ) +
+            fieldHtml(
+              "記録者",
+              '<input class="input" name="recorder" value="' +
+                esc(p.recorder) + '">'
+            ) +
+            "</div>" +
+            '<div class="field"><span class="field-label">区分</span>' +
+            chipGroup("写真の区分", STAGES, p.stage, "pe-stage-" + p.id) +
+            '<input type="hidden" name="stage" value="' + esc(p.stage) + '">' +
+            "</div>" +
+            fieldHtml(
+              "コメント",
+              '<textarea class="input" name="comment" rows="2">' +
+                esc(p.comment) + "</textarea>"
+            ) +
+            (st.photoError[p.id]
+              ? '<p class="err" role="alert">' + esc(st.photoError[p.id]) + "</p>"
+              : "") +
+            '<div class="mini-btn-row">' +
+            '<button type="submit" class="btn-primary">保存する</button>' +
+            '<button type="button" class="btn-ghost" data-photo-cancel="' +
+            p.id + '">キャンセル</button></div>' +
+            "</div></form>";
+        } else {
+          html += '<div class="mini-btn-row">' +
+            '<button type="button" class="btn-ghost" data-photo-edit="' + p.id + '">' +
+            icon("pencil", 18) + "編集</button>";
+          if (st.photoConfirm[p.id]) {
+            html +=
+              '<button type="button" class="btn-danger" data-photo-del-yes="' +
+              p.id + '">本当に削除する</button>' +
+              '<button type="button" class="btn-ghost" data-photo-del-no="' +
+              p.id + '">やめる</button>';
+          } else {
+            html +=
+              '<button type="button" class="btn-danger" data-photo-del="' +
+              p.id + '">' + icon("trash", 18) + "削除</button>";
+          }
+          html += "</div>";
+          if (st.photoError[p.id]) {
+            html +=
+              '<p class="err" role="alert">' + esc(st.photoError[p.id]) + "</p>";
+          }
+        }
+        html += "</figcaption></figure>";
+        return html;
+      }
+
+      function estimateCardHtml(est, site) {
+        var st = detailState;
+        var totals = estimateTotals(est);
+        var html =
+          '<section class="card" style="margin-bottom:1rem">' +
+          '<div class="est-head"><div>' +
+          '<h4 style="font-size:1.125rem;font-weight:800;margin:0">' +
+          esc(est.title || site.name + " 見積り") + "</h4>" +
+          '<p style="font-size:0.875rem;color:var(--dim);margin:0.25rem 0 0">発行日：' +
+          esc(fmtDate(est.issued_on)) + " ／ 発行元：" +
+          esc(est.issuer || COMPANY) +
+          (est.created_at && fmtRegDate(est.created_at)
+            ? " ／ 登録日：" + esc(fmtRegDate(est.created_at))
+            : "") +
+          "</p></div>" +
+          '<p class="est-total num">合計 ' + esc(yen(totals.total)) +
+          '<span class="tax-note">（税込）</span></p></div>';
+
+        html += '<div class="item-list">';
+        if (est.items.length === 0) {
+          html +=
+            '<p style="padding:0.75rem 0;text-align:center;color:var(--dim);margin:0">明細はまだありません。下のフォームから追加してください。</p>';
+        }
+        est.items.forEach(function (it) {
+          html += itemRowHtml(it);
+        });
+        html += "</div>";
+
+        html +=
+          '<dl class="totals num">' +
+          '<div class="trow"><dt>小計</dt><dd style="margin:0">' +
+          esc(yen(totals.subtotal)) + "</dd></div>" +
+          '<div class="trow"><dt>消費税（' + est.tax_rate + '%）</dt><dd style="margin:0">' +
+          esc(yen(totals.tax)) + "</dd></div>" +
+          '<div class="trow grand"><dt>合計（税込）</dt><dd style="margin:0">' +
+          esc(yen(totals.total)) + "</dd></div></dl>";
+
+        if (est.notes) {
+          html += '<p class="notes-box">' + esc(est.notes) + "</p>";
+        }
+
+        /* add item */
+        html +=
+          '<div class="add-item-box"><p class="box-title">明細を追加</p>' +
+          '<form class="item-add-form" data-est-id="' + est.id + '">' +
+          '<div class="item-form-grid">' +
+          '<input class="input" name="name" aria-label="追加する項目名" placeholder="例：外壁塗装">' +
+          '<input class="input num" name="quantity" type="number" step="any" value="1" aria-label="追加する数量" placeholder="数量">' +
+          '<input class="input" name="unit" value="式" aria-label="追加する単位" placeholder="単位（㎡・式）">' +
+          '<input class="input num" name="unit_price" type="number" aria-label="追加する単価" placeholder="単価（円）">' +
+          "</div>" +
+          (st.itemFormError[est.id]
+            ? '<p class="err" role="alert">' + esc(st.itemFormError[est.id]) + "</p>"
+            : "") +
+          '<button type="submit" class="btn-primary" style="margin-top:0.5rem">明細を追加</button>' +
+          "</form></div>";
+
+        /* meta edit */
+        if (st.estMetaEdit[est.id]) {
+          html +=
+            '<form class="est-meta-form" data-est-id="' + est.id +
+            '" style="margin-top:1rem;border:1px solid var(--border);border-radius:var(--radius);padding:0.75rem">' +
+            '<div class="form-grid"><div class="form-grid two">' +
+            fieldHtml(
+              "件名",
+              '<input class="input" name="title" value="' + esc(est.title) +
+                '" placeholder="' + esc(site.name) + ' 外壁塗装工事 お見積り">'
+            ) +
+            fieldHtml(
+              "発行日",
+              '<input class="input" type="date" name="issued_on" aria-label="発行日" value="' +
+                esc(est.issued_on || "") + '">'
+            ) +
+            fieldHtml(
+              "発行元",
+              '<input class="input" name="issuer" value="' + esc(est.issuer) +
+                '" placeholder="' + esc(COMPANY) + '">'
+            ) +
+            fieldHtml(
+              "消費税率（%）",
+              '<input class="input num" type="number" name="tax_rate" min="0" max="100" value="' +
+                est.tax_rate + '">'
+            ) +
+            "</div>" +
+            fieldHtml(
+              "備考",
+              '<textarea class="input" name="notes" rows="3" placeholder="有効期限、支払条件、工事範囲の注意など">' +
+                esc(est.notes) + "</textarea>"
+            ) +
+            (st.estErrorById[est.id]
+              ? '<p class="err" role="alert">' + esc(st.estErrorById[est.id]) + "</p>"
+              : "") +
+            '<div class="mini-btn-row">' +
+            '<button type="submit" class="btn-primary">保存する</button>' +
+            '<button type="button" class="btn-ghost" data-est-meta-cancel="' +
+            est.id + '">キャンセル</button></div>' +
+            "</div></form>";
+        }
+
+        /* actions */
+        html += '<div class="btn-row" style="margin-top:1rem">' +
+          '<button type="button" class="btn-primary" data-est-print="' + est.id + '">' +
+          icon("printer", 20) + "見積書を表示・印刷</button>" +
+          '<button type="button" class="btn-ghost" data-est-meta="' + est.id + '">' +
+          icon("pencil", 20) +
+          (st.estMetaEdit[est.id] ? "編集を閉じる" : "見積り情報を編集") +
+          "</button>";
+        if (st.estConfirm[est.id]) {
+          html +=
+            '<button type="button" class="btn-danger" data-est-del-yes="' +
+            est.id + '">本当に削除する</button>' +
+            '<button type="button" class="btn-ghost" data-est-del-no="' +
+            est.id + '">やめる</button>';
+        } else {
+          html +=
+            '<button type="button" class="btn-danger" data-est-del="' + est.id + '">' +
+            icon("trash", 20) + "見積りを削除</button>";
+        }
+        html += "</div>";
+        if (st.estErrorById[est.id] && !st.estMetaEdit[est.id]) {
+          html +=
+            '<p class="err" role="alert">' + esc(st.estErrorById[est.id]) + "</p>";
+        }
+        html += "</section>";
+        return html;
+      }
+
+      function itemRowHtml(it) {
+        var st = detailState;
+        if (st.itemEdit[it.id]) {
+          return (
+            '<div class="item-row"><form class="item-edit-form" data-item-id="' +
+            it.id + '"><div class="item-form-grid">' +
+            '<input class="input" name="name" aria-label="項目名" value="' +
+            esc(it.name) + '" placeholder="項目名">' +
+            '<input class="input num" name="quantity" type="number" step="any" aria-label="数量" value="' +
+            it.quantity + '" placeholder="数量">' +
+            '<input class="input" name="unit" aria-label="単位" value="' +
+            esc(it.unit) + '" placeholder="単位（㎡・式など）">' +
+            '<input class="input num" name="unit_price" type="number" aria-label="単価" value="' +
+            it.unit_price + '" placeholder="単価（円）">' +
+            "</div>" +
+            (st.itemError[it.id]
+              ? '<p class="err" role="alert">' + esc(st.itemError[it.id]) + "</p>"
+              : "") +
+            '<div class="mini-btn-row">' +
+            '<button type="submit" class="btn-primary">保存</button>' +
+            '<button type="button" class="btn-ghost" data-item-cancel="' +
+            it.id + '">キャンセル</button></div></form></div>'
+          );
+        }
+        var amount = Math.round(it.quantity * it.unit_price);
+        return (
+          '<div class="item-row"><div class="item-name">' + esc(it.name) + "</div>" +
+          '<div class="item-figures num"><span>数量 ' + num(it.quantity) +
+          esc(it.unit) + "</span><span>単価 " + esc(yen(it.unit_price)) +
+          '</span><span class="amount">金額 ' + esc(yen(amount)) + "</span></div>" +
+          '<div class="item-ops">' +
+          '<button type="button" class="text-btn" data-item-edit="' + it.id +
+          '" aria-label="' + esc(it.name) + ' を編集">編集</button>' +
+          '<button type="button" class="text-btn danger" data-item-del="' +
+          it.id + '" aria-label="' + esc(it.name) + ' を削除">削除</button>' +
+          "</div></div>"
+        );
+      }
+
+      /* ---------- detail bindings ---------- */
+
+      function bindDetail(site) {
+        var st = detailState;
+        var siteId = site.id;
+
+        document
+          .getElementById("back-to-list")
+          .addEventListener("click", function () {
+            go({ kind: "list" });
+          });
+
+        if (st.editingInfo) {
+          bindSiteForm(
+            function (data) {
+              return store.updateSite(siteId, data).then(function () {
+                st.editingInfo = false;
+                refreshDetail();
+              });
+            },
+            function () {
+              st.editingInfo = false;
+              paintDetail();
+            }
+          );
+        } else {
+          var printBtn = document.getElementById("go-print-record");
+          if (printBtn) {
+            printBtn.addEventListener("click", function () {
+              go({ kind: "printRecord", siteId: siteId });
+            });
+          }
+          var editBtn = document.getElementById("edit-info");
+          if (editBtn) {
+            editBtn.addEventListener("click", function () {
+              st.editingInfo = true;
+              paintDetail();
+            });
+          }
+        }
+
+        /* upload */
+        var up = st.upload;
+        var fileInput = document.getElementById("photo-file");
+        fileInput.addEventListener("change", function () {
+          var file = fileInput.files && fileInput.files[0];
+          up.error = "";
+          if (up.previewUrl) {
+            URL.revokeObjectURL(up.previewUrl);
+            up.previewUrl = null;
+          }
+          up.file = null;
+          if (!file) {
+            up.fileName = "";
+            paintDetail();
+            return;
+          }
+          if (["image/jpeg", "image/png", "image/webp"].indexOf(file.type) === -1) {
+            up.error = "対応していない画像形式です（JPEG / PNG / WebP のみ）";
+            paintDetail();
+            return;
+          }
+          /* Keep the File object itself: paintDetail() re-renders the view,
+             which recreates the file input and would lose the selection. */
+          up.file = file;
+          up.fileName = file.name;
+          up.previewUrl = URL.createObjectURL(file);
+          paintDetail();
+        });
+        var upForm = document.getElementById("upload-form");
+        upForm.querySelectorAll("[data-up-stage]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            up.stage = btn.getAttribute("data-up-stage");
+            upForm.querySelectorAll("[data-up-stage]").forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+          });
+        });
+        upForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var file = up.file;
+          var takenOn = document.getElementById("up-date").value;
+          var recorder = document.getElementById("up-recorder").value;
+          var comment = document.getElementById("up-comment").value;
+          up.takenOn = takenOn;
+          up.recorder = recorder;
+          up.comment = comment;
+          if (!file) {
+            up.error = "写真を選んでください";
+            paintDetail();
+            return;
+          }
+          if (!takenOn) {
+            up.error = "撮影日を選んでください";
+            paintDetail();
+            return;
+          }
+          up.error = "";
+          up.busy = true;
+          paintDetail();
+          processImage(file)
+            .then(function (image) {
+              return store.addPhoto(siteId, {
+                taken_on: takenOn,
+                stage: up.stage,
+                comment: comment.trim(),
+                recorder: recorder.trim(),
+                image: image,
+              });
+            })
+            .then(function () {
+              saveRecorder(recorder.trim());
+              if (up.previewUrl) URL.revokeObjectURL(up.previewUrl);
+              up.previewUrl = null;
+              up.file = null;
+              up.fileName = "";
+              up.comment = "";
+              up.busy = false;
+              refreshDetail();
+            })
+            .catch(function (e) {
+              up.busy = false;
+              up.error = errMsg(e);
+              paintDetail();
+            });
+        });
+
+        /* photo cards */
+        app.querySelectorAll("[data-photo-edit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            st.photoEdit[btn.getAttribute("data-photo-edit")] = true;
+            paintDetail();
+          });
+        });
+        app.querySelectorAll("[data-photo-cancel]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            delete st.photoEdit[btn.getAttribute("data-photo-cancel")];
+            paintDetail();
+          });
+        });
+        app.querySelectorAll("[data-photo-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            st.photoConfirm[btn.getAttribute("data-photo-del")] = true;
+            paintDetail();
+          });
+        });
+        app.querySelectorAll("[data-photo-del-no]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            delete st.photoConfirm[btn.getAttribute("data-photo-del-no")];
+            paintDetail();
+          });
+        });
+        app.querySelectorAll("[data-photo-del-yes]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var pid = Number(btn.getAttribute("data-photo-del-yes"));
+            btn.disabled = true;
+            btn.textContent = "削除中…";
+            store
+              .deletePhoto(pid)
+              .then(function () {
+                delete st.photoConfirm[pid];
+                refreshDetail();
+              })
+              .catch(function (e) {
+                st.photoError[pid] = errMsg(e);
+                paintDetail();
+              });
+          });
+        });
+        app.querySelectorAll(".photo-edit-form").forEach(function (form) {
+          var pid = Number(form.getAttribute("data-photo-id"));
+          var stageInput = form.querySelector('input[name="stage"]');
+          form
+            .querySelectorAll("[data-pe-stage-" + pid + "]")
+            .forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                stageInput.value = btn.getAttribute("data-pe-stage-" + pid);
+                form
+                  .querySelectorAll("[data-pe-stage-" + pid + "]")
+                  .forEach(function (b) {
+                    b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+                  });
+              });
+            });
+          form.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var fd = new FormData(form);
+            var takenOn = String(fd.get("taken_on") || "");
+            if (!takenOn) {
+              st.photoError[pid] = "撮影日を選んでください";
+              paintDetail();
+              return;
+            }
+            store
+              .updatePhoto(pid, {
+                taken_on: takenOn,
+                stage: String(fd.get("stage") || "施工中"),
+                comment: String(fd.get("comment") || "").trim(),
+                recorder: String(fd.get("recorder") || "").trim(),
+              })
+              .then(function () {
+                delete st.photoEdit[pid];
+                delete st.photoError[pid];
+                refreshDetail();
+              })
+              .catch(function (e) {
+                st.photoError[pid] = errMsg(e);
+                paintDetail();
+              });
+          });
+        });
+
+        /* estimates */
+        var createBtn = document.getElementById("create-estimate");
+        createBtn.addEventListener("click", function () {
+          createBtn.disabled = true;
+          createBtn.textContent = "作成中…";
+          store
+            .createEstimate(siteId, {
+              title: "",
+              issued_on: todayStr(),
+              issuer: COMPANY,
+              tax_rate: 10,
+              notes: "",
+            })
+            .then(function () {
+              st.estError = "";
+              refreshDetail();
+            })
+            .catch(function (e) {
+              st.estError = errMsg(e);
+              paintDetail();
+            });
+        });
+
+        app.querySelectorAll(".item-add-form").forEach(function (form) {
+          form.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var estId = Number(form.getAttribute("data-est-id"));
+            var fd = new FormData(form);
+            var name = String(fd.get("name") || "").trim();
+            if (!name) {
+              st.itemFormError[estId] = "項目名を入力してください";
+              paintDetail();
+              return;
+            }
+            store
+              .addItem(estId, {
+                name: name,
+                unit: String(fd.get("unit") || "").trim() || "式",
+                quantity: Number(fd.get("quantity")) || 0,
+                unit_price: Math.round(Number(fd.get("unit_price")) || 0),
+              })
+              .then(function () {
+                delete st.itemFormError[estId];
+                refreshDetail();
+              })
+              .catch(function (e) {
+                st.itemFormError[estId] = errMsg(e);
+                paintDetail();
+              });
+          });
+        });
+
+        app.querySelectorAll("[data-item-edit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            st.itemEdit[btn.getAttribute("data-item-edit")] = true;
+            paintDetail();
+          });
+        });
+        app.querySelectorAll("[data-item-cancel]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            delete st.itemEdit[btn.getAttribute("data-item-cancel")];
+            paintDetail();
+          });
+        });
+        app.querySelectorAll("[data-item-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var iid = Number(btn.getAttribute("data-item-del"));
+            btn.disabled = true;
+            store
+              .deleteItem(iid)
+              .then(function () { refreshDetail(); })
+              .catch(function () { paintDetail(); });
+          });
+        });
+        app.querySelectorAll(".item-edit-form").forEach(function (form) {
+          form.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var iid = Number(form.getAttribute("data-item-id"));
+            var fd = new FormData(form);
+            var name = String(fd.get("name") || "").trim();
+            if (!name) {
+              st.itemError[iid] = "項目名を入力してください";
+              paintDetail();
+              return;
+            }
+            store
+              .updateItem(iid, {
+                name: name,
+                unit: String(fd.get("unit") || "").trim() || "式",
+                quantity: Number(fd.get("quantity")) || 0,
+                unit_price: Math.round(Number(fd.get("unit_price")) || 0),
+              })
+              .then(function () {
+                delete st.itemEdit[iid];
+                delete st.itemError[iid];
+                refreshDetail();
+              })
+              .catch(function (e) {
+                st.itemError[iid] = errMsg(e);
+                paintDetail();
+              });
+          });
+        });
+
+        app.querySelectorAll("[data-est-print]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            go({
+              kind: "printEstimate",
+              siteId: siteId,
+              estimateId: Number(btn.getAttribute("data-est-print")),
+            });
+          });
+        });
+        app.querySelectorAll("[data-est-meta]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-est-meta");
+            if (st.estMetaEdit[id]) delete st.estMetaEdit[id];
+            else st.estMetaEdit[id] = true;
+            paintDetail();
+          });
+        });
+        app.querySelectorAll("[data-est-meta-cancel]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            delete st.estMetaEdit[btn.getAttribute("data-est-meta-cancel")];
+            paintDetail();
+          });
+        });
+        app.querySelectorAll(".est-meta-form").forEach(function (form) {
+          form.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var estId = Number(form.getAttribute("data-est-id"));
+            var fd = new FormData(form);
+            store
+              .updateEstimate(estId, {
+                title: String(fd.get("title") || "").trim(),
+                issued_on: String(fd.get("issued_on") || "") || null,
+                issuer: String(fd.get("issuer") || "").trim(),
+                tax_rate: Math.min(
+                  100,
+                  Math.max(0, Math.round(Number(fd.get("tax_rate")) || 0))
+                ),
+                notes: String(fd.get("notes") || "").trim(),
+              })
+              .then(function () {
+                delete st.estMetaEdit[estId];
+                delete st.estErrorById[estId];
+                refreshDetail();
+              })
+              .catch(function (e) {
+                st.estErrorById[estId] = errMsg(e);
+                paintDetail();
+              });
+          });
+        });
+        app.querySelectorAll("[data-est-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            st.estConfirm[btn.getAttribute("data-est-del")] = true;
+            paintDetail();
+          });
+        });
+        app.querySelectorAll("[data-est-del-no]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            delete st.estConfirm[btn.getAttribute("data-est-del-no")];
+            paintDetail();
+          });
+        });
+        app.querySelectorAll("[data-est-del-yes]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var estId = Number(btn.getAttribute("data-est-del-yes"));
+            btn.disabled = true;
+            btn.textContent = "削除中…";
+            store
+              .deleteEstimate(estId)
+              .then(function () {
+                delete st.estConfirm[estId];
+                refreshDetail();
+              })
+              .catch(function (e) {
+                st.estErrorById[estId] = errMsg(e);
+                paintDetail();
+              });
+          });
+        });
+
+        /* delete site */
+        var delBtn = document.getElementById("delete-site");
+        if (delBtn) {
+          delBtn.addEventListener("click", function () {
+            st.confirmDeleteSite = true;
+            paintDetail();
+          });
+        }
+        var delNo = document.getElementById("delete-site-no");
+        if (delNo) {
+          delNo.addEventListener("click", function () {
+            st.confirmDeleteSite = false;
+            paintDetail();
+          });
+        }
+        var delYes = document.getElementById("delete-site-yes");
+        if (delYes) {
+          delYes.addEventListener("click", function () {
+            delYes.disabled = true;
+            delYes.textContent = "削除中…";
+            store
+              .deleteSite(siteId)
+              .then(function () {
+                detailState = null;
+                go({ kind: "list" });
+              })
+              .catch(function (e) {
+                st.deleteError = errMsg(e);
+                st.confirmDeleteSite = false;
+                paintDetail();
+              });
+          });
+        }
+      }
+
+      /* ---------- print views ---------- */
+
+      function printToolbarHtml() {
+        return (
+          '<div class="no-print" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem">' +
+          '<button type="button" class="btn-ghost" id="print-back">' +
+          icon("back", 20) + "戻る</button>" +
+          '<p style="width:100%;font-size:0.875rem;color:var(--dim);margin:0.25rem 0 0">印刷するときは、ブラウザのメニューから「印刷」を選んでください。この画面のまま印刷できます。</p></div>'
+        );
+      }
+
+      function bindPrintToolbar(siteId) {
+        document
+          .getElementById("print-back")
+          .addEventListener("click", function () {
+            go({ kind: "detail", siteId: siteId });
+          });
+      }
+
+      function printFail(siteId, message) {
+        app.innerHTML =
+          '<div class="center-note"><p style="color:#dc2626">' +
+          esc(message) + "</p>" +
+          '<button type="button" class="btn-ghost" id="print-fail-back" style="margin-top:1rem">戻る</button></div>';
+        document
+          .getElementById("print-fail-back")
+          .addEventListener("click", function () {
+            go({ kind: "detail", siteId: siteId });
+          });
+      }
+
+      function renderPrintRecord(siteId) {
+        renderChrome();
+        app.innerHTML = '<p class="center-note">読み込み中…</p>';
+        store
+          .getSite(siteId)
+          .then(function (data) {
+            if (view.kind !== "printRecord" || view.siteId !== siteId) return;
+            var site = data.site;
+            var photos = data.photos;
+            var html = printToolbarHtml();
+            html +=
+              '<article class="print-sheet">' +
+              '<header class="sheet-head"><h2>現場記録表</h2>' +
+              '<p class="issuer">' + esc(COMPANY) + "<br>" +
+              '<span class="romaji">ONOZUKA TOSOU</span></p></header>' +
+              '<h3 style="font-size:1.6rem;font-weight:900;margin:1.25rem 0 0">' +
+              esc(site.name) + "</h3>" +
+              '<table class="print-table info-table"><tbody>' +
+              "<tr><th>登録日</th><td class=\"num\">" +
+              esc(fmtRegDate(site.created_at || site.updated_at) || "—") +
+              "</td><th>最終更新</th><td class=\"num\">" +
+              esc(fmtRegDate(site.updated_at) || "—") + "</td></tr>" +
+              "<tr><th>お客様</th><td>" + esc(site.client_name || "—") +
+              "</td><th>ステータス</th><td>" + esc(site.status) + "</td></tr>" +
+              "<tr><th>依頼元</th><td colspan=\"3\">" +
+              esc(site.source || "—") + "</td></tr>" +
+              "<tr><th>住所</th><td>" + esc(site.address || "—") +
+              '</td><th>電話番号</th><td class="num">' +
+              esc(site.phone || "—") + "</td></tr>" +
+              "<tr><th>工事内容</th><td>" + esc(site.work_type || "—") +
+              "</td><th>工期</th><td>" +
+              esc(fmtDate(site.start_date)) + " 〜 " +
+              esc(fmtDate(site.end_date)) + "</td></tr>" +
+              (site.notes
+                ? "<tr><th>メモ</th><td colspan=\"3\" style=\"white-space:pre-wrap\">" +
+                  esc(site.notes) + "</td></tr>"
+                : "") +
+              "</tbody></table>" +
+              '<h4 style="font-size:1.125rem;font-weight:900;margin:1.5rem 0 0">写真記録 ' +
+              '<span class="num" style="font-size:0.875rem;color:var(--dim)">' +
+              photos.length + " 枚</span></h4>";
+            if (photos.length === 0) {
+              html +=
+                '<p style="font-size:0.875rem;color:var(--dim)">写真はまだ登録されていません。</p>';
+            } else {
+              html += '<div class="print-photos">';
+              photos.forEach(function (p) {
+                html +=
+                  '<figure class="print-photo"><img src="' + esc(p.url) +
+                  '" alt="' + esc(p.comment || p.taken_on + " の現場写真") + '">' +
+                  '<figcaption><span class="num" style="font-weight:700">' +
+                  esc(fmtDate(p.taken_on)) + "</span>" +
+                  '<span style="font-weight:700;margin-left:0.5rem">[' +
+                  esc(p.stage) + "]</span>" +
+                  (p.recorder
+                    ? '<span style="margin-left:0.5rem">記録：' +
+                      esc(p.recorder) + "</span>"
+                    : "") +
+                  (p.created_at && fmtRegDate(p.created_at)
+                    ? '<span style="display:block">登録日：' +
+                      esc(fmtRegDate(p.created_at)) + "</span>"
+                    : "") +
+                  (p.comment
+                    ? '<span class="c">' + esc(p.comment) + "</span>"
+                    : "") +
+                  "</figcaption></figure>";
+              });
+              html += "</div>";
+            }
+            html +=
+              '<footer class="sheet-foot">出力日：' +
+              esc(fmtDate(todayStr())) + " ／ " + esc(COMPANY) +
+              "</footer></article>";
+            app.innerHTML = html;
+            bindPrintToolbar(siteId);
+          })
+          .catch(function () {
+            if (view.kind !== "printRecord") return;
+            printFail(siteId, "記録を読み込めませんでした。");
+          });
+      }
+
+      function renderPrintEstimate(siteId, estimateId) {
+        renderChrome();
+        app.innerHTML = '<p class="center-note">読み込み中…</p>';
+        store
+          .getSite(siteId)
+          .then(function (data) {
+            if (view.kind !== "printEstimate" || view.siteId !== siteId) return;
+            var site = data.site;
+            var est = null;
+            data.estimates.forEach(function (e) {
+              if (e.id === estimateId) est = e;
+            });
+            if (!est) {
+              printFail(siteId, "見積りが見つかりませんでした。");
+              return;
+            }
+            var totals = estimateTotals(est);
+            var addressee =
+              site.client_name || site.name.replace(/様邸$/, "");
+            var html = printToolbarHtml();
+            html +=
+              '<article class="print-sheet">' +
+              '<header class="sheet-head center"><h2>見積書</h2></header>' +
+              '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;margin-top:1.5rem">' +
+              "<div>" +
+              '<p style="margin:0"><span class="addressee">' +
+              esc(addressee) + " 様</span></p>" +
+              '<p style="font-size:0.875rem;margin:0.75rem 0 0">件名：' +
+              esc(est.title || site.name + " 塗装工事") + "</p>" +
+              '<p style="font-size:0.875rem;margin:0">現場：' +
+              esc(site.name) + "</p>" +
+              (site.address
+                ? '<p style="font-size:0.875rem;margin:0">住所：' +
+                  esc(site.address) + "</p>"
+                : "") +
+              "</div>" +
+              '<div style="font-size:0.875rem">' +
+              "<p style=\"margin:0\">発行日：" + esc(fmtDate(est.issued_on)) + "</p>" +
+              '<p style="font-weight:700;margin:0.5rem 0 0">' +
+              esc(est.issuer || COMPANY) + "</p>" +
+              '<p class="num" style="margin:0;font-size:0.75rem;letter-spacing:0.25em;color:var(--dim)">ONOZUKA TOSOU</p>' +
+              "</div></div>" +
+              '<p class="num" style="font-size:1.125rem;margin:1.5rem 0 0">御見積金額 ' +
+              '<span class="grand-amount">' + esc(yen(totals.total)) + "</span>" +
+              '<span style="font-size:0.875rem;margin-left:0.25rem">（税込）</span></p>' +
+              '<table class="print-table est-table"><thead><tr>' +
+              "<th>項目</th>" +
+              '<th style="text-align:right">数量</th>' +
+              '<th style="text-align:right">単価</th>' +
+              '<th style="text-align:right">金額</th>' +
+              "</tr></thead><tbody>";
+            if (est.items.length === 0) {
+              html +=
+                '<tr><td colspan="4" style="text-align:center;color:var(--dim)">明細なし</td></tr>';
+            }
+            est.items.forEach(function (it) {
+              html +=
+                "<tr><td>" + esc(it.name) + '</td><td class="num r">' +
+                num(it.quantity) + esc(it.unit) + '</td><td class="num r">' +
+                esc(yen(it.unit_price)) + '</td><td class="num r">' +
+                esc(yen(Math.round(it.quantity * it.unit_price))) +
+                "</td></tr>";
+            });
+            html +=
+              '</tbody><tfoot class="num">' +
+              '<tr><td colspan="3" class="r" style="font-weight:600">小計</td><td class="r">' +
+              esc(yen(totals.subtotal)) + "</td></tr>" +
+              '<tr><td colspan="3" class="r" style="font-weight:600">消費税（' +
+              est.tax_rate + '%）</td><td class="r">' +
+              esc(yen(totals.tax)) + "</td></tr>" +
+              '<tr><td colspan="3" class="r" style="font-weight:800">合計（税込）</td><td class="r" style="font-weight:800">' +
+              esc(yen(totals.total)) + "</td></tr>" +
+              "</tfoot></table>";
+            if (est.notes) {
+              html +=
+                '<div style="margin-top:1.5rem"><h4 style="font-size:0.875rem;font-weight:800;margin:0">備考</h4>' +
+                '<p style="white-space:pre-wrap;border:1px solid var(--border);border-radius:4px;padding:0.75rem;font-size:0.875rem;margin:0.25rem 0 0">' +
+                esc(est.notes) + "</p></div>";
+            }
+            html +=
+              '<footer style="margin-top:2.5rem;text-align:right;font-size:0.875rem;font-weight:700">' +
+              esc(est.issuer || COMPANY) + "</footer></article>";
+            app.innerHTML = html;
+            bindPrintToolbar(siteId);
+          })
+          .catch(function () {
+            if (view.kind !== "printEstimate") return;
+            printFail(siteId, "見積りを読み込めませんでした。");
+          });
+      }
+
+      /* ---------- init ---------- */
+
+      render();
+    </script>
+  </body>
+</html>
