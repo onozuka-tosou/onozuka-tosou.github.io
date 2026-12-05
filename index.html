@@ -363,6 +363,65 @@
       .site-row .row-meta { display: block; color: var(--dim); font-size: 0.9rem; margin-top: 0.15rem; overflow-wrap: anywhere; }
       .site-row .row-open { color: var(--accent); font-weight: 800; white-space: nowrap; flex: none; }
 
+      /* ---------- calendar site list ---------- */
+      .cal {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 0.75rem;
+      }
+      .cal-head {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 0.5rem; margin-bottom: 0.5rem;
+      }
+      .cal-title { font-size: 1.35rem; font-weight: 900; margin: 0; }
+      .cal-nav { padding: 0.6rem 0.9rem; min-height: 3rem; font-size: 1rem; white-space: nowrap; }
+      .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; }
+      .cal-dow-row { margin-bottom: 0.25rem; }
+      .cal-dow { text-align: center; font-weight: 800; font-size: 0.9rem; color: var(--dim); padding: 0.2rem 0; }
+      .cal-dow.dow-0 { color: #dc2626; }
+      .cal-dow.dow-6 { color: #2563eb; }
+      .cal-day {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 0.15rem; min-height: 3.4rem; padding: 0.3rem 0.1rem;
+        border: 1px solid var(--border); border-radius: 8px;
+        background: var(--surface); color: var(--text);
+      }
+      .cal-day .cal-num { font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
+      .cal-day .cal-num.dow-0 { color: #dc2626; }
+      .cal-day .cal-num.dow-6 { color: #2563eb; }
+      .cal-day.today { border: 2px solid var(--sky); }
+      .cal-day.selected { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .cal-day.selected .cal-num { color: var(--accent-ink); }
+      .cal-count {
+        font-size: 0.72rem; font-weight: 800; line-height: 1.4;
+        background: var(--accent); color: var(--accent-ink);
+        border-radius: 999px; padding: 0.05rem 0.45rem;
+      }
+      .cal-day.selected .cal-count { background: var(--surface); color: var(--accent); }
+      .cal-count.none { background: transparent; color: var(--dim); }
+      .cal-blank { min-height: 3.4rem; }
+      @media (prefers-color-scheme: dark) {
+        .cal-dow.dow-0, .cal-day .cal-num.dow-0 { color: #f87171; }
+        .cal-dow.dow-6, .cal-day .cal-num.dow-6 { color: #60a5fa; }
+      }
+      .cal-day-title {
+        display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+        font-size: 1.2rem; font-weight: 900; margin: 1.25rem 0 0.5rem;
+      }
+      .cal-day-title .date-count {
+        background: var(--surface-alt); border: 1px solid var(--border);
+        border-radius: 999px; padding: 0.15rem 0.7rem;
+        font-size: 0.9rem; font-weight: 800; color: var(--text); white-space: nowrap;
+      }
+      .cal-empty {
+        color: var(--dim); background: var(--surface);
+        border: 1.5px dashed var(--border); border-radius: var(--radius);
+        padding: 1rem; margin: 0;
+      }
+      .cal-sites {
+        border: 1px solid var(--border); border-radius: var(--radius);
+        overflow: hidden; background: var(--surface);
+      }
+
       /* ---------- detail ---------- */
       .detail-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
       .detail-title h2 { font-size: 1.9rem; font-weight: 900; margin: 0; letter-spacing: 0.02em; }
@@ -1628,7 +1687,7 @@
 
       /* ---------- site list ---------- */
 
-      var listState = { adding: false, filter: "すべて", query: "", openDates: {} };
+      var listState = { adding: false, filter: "すべて", query: "", openDates: {}, calCursor: null, selectedDay: null };
 
       function renderList() {
         app.innerHTML =
@@ -1637,7 +1696,7 @@
           icon("plus", 20) + (listState.adding ? "閉じる" : "現場を追加") +
           "</button></div>" +
           '<ol class="guide">' +
-          '<li><span class="step-num">1</span>日付をタップすると、その日の現場が出ます</li>' +
+          '<li><span class="step-num">1</span>カレンダーの日をタップすると、その日の現場が出ます</li>' +
           '<li><span class="step-num">2</span>住所から地図も開けます</li>' +
           '<li><span class="step-num">3</span>最後に写真を撮って記録する</li>' +
           "</ol>" +
@@ -2117,91 +2176,142 @@
                 '<p style="color:var(--dim);margin:0.5rem 0 0">検索のことばを変えるか、「すべて」を選んでください。</p></div>';
               return;
             }
-            /* 登録日ごとにまとめ、日付をタップするとその日の現場が出る形にする */
-            var narrowing =
-              listState.query.trim() !== "" || listState.filter !== "すべて";
-            var groupKeys = [];
+            /* 登録日をカレンダーで並べ、日をタップするとその日の現場が出る形にする */
             var byDate = {};
             filtered.forEach(function (s) {
               var key = datePart(s.created_at || s.updated_at) || "";
-              if (!byDate[key]) {
-                byDate[key] = [];
-                groupKeys.push(key);
-              }
+              if (!byDate[key]) byDate[key] = [];
               byDate[key].push(s);
             });
-            groupKeys.sort(function (a, b) {
-              if (a === b) return 0;
-              if (a === "") return 1; /* 登録日が不明なものは最後 */
-              if (b === "") return -1;
-              return a < b ? 1 : -1; /* 新しい日付から */
-            });
-            function groupOpen(key, idx) {
-              if (narrowing) return true; /* 検索・絞り込み中は全部開く */
-              if (
-                Object.prototype.hasOwnProperty.call(listState.openDates, key)
-              ) {
-                return !!listState.openDates[key];
-              }
-              return idx === 0; /* ふだんは一番新しい日付だけ開く */
+            var dateKeys = Object.keys(byDate)
+              .filter(function (k) { return k !== ""; })
+              .sort(function (a, b) { return a < b ? 1 : -1; });
+            function pad2(n) { return String(n).padStart(2, "0"); }
+            function dayKey(y, m, d) {
+              return y + "-" + pad2(m + 1) + "-" + pad2(d);
             }
+            /* 選んでいる日：未選択なら一番新しい登録日、なければ今日 */
+            if (!listState.selectedDay) {
+              listState.selectedDay = dateKeys.length
+                ? dateKeys[0]
+                : todayStr();
+            }
+            /* 表示する月：未選択なら、選んでいる日の月 */
+            if (!listState.calCursor) {
+              listState.calCursor = listState.selectedDay.slice(0, 7);
+            }
+            var curParts = listState.calCursor.split("-");
+            var calYear = Number(curParts[0]);
+            var calMonth = Number(curParts[1]) - 1;
+            var firstDow = new Date(calYear, calMonth, 1).getDay();
+            var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            var todayKey = todayStr();
+            var selKey = listState.selectedDay;
+
+            function siteRowHtml(s) {
+              var meta = [];
+              if (s.client_name) meta.push("お客様：" + s.client_name);
+              if (s.work_type) meta.push(s.work_type);
+              if (s.address) meta.push(s.address);
+              meta.push("写真 " + s.photo_count + " 枚");
+              return (
+                '<button type="button" class="site-row" data-site-id="' +
+                s.id + '" aria-label="' + esc(s.name) + " の詳細を開く\">" +
+                (s.latest_photo_url
+                  ? '<img class="thumb" src="' + esc(s.latest_photo_url) +
+                    '" alt="" loading="lazy">'
+                  : '<span class="thumb-none">' + icon("camera", 22) +
+                    "</span>") +
+                '<span class="row-main"><span class="row-top">' +
+                '<span class="row-name">' + esc(s.name) + "</span>" +
+                statusChip(s.status) +
+                sourceChip(s.source) + "</span>" +
+                '<span class="row-meta">' + esc(meta.join(" ・ ")) +
+                "</span></span>" +
+                '<span class="row-open">開く →</span>' +
+                "</button>"
+              );
+            }
+
             var html =
               '<p style="margin:0 0 0.5rem;font-size:0.9rem;color:var(--dim)">' +
               filtered.length +
-              "件の現場が登録されています。日付をタップすると、その日に登録した現場が出ます。</p>" +
-              '<ul class="date-list">';
-            groupKeys.forEach(function (key, idx) {
-              var open = groupOpen(key, idx);
-              var label = key ? fmtDate(key) : "登録日が不明";
+              "件の現場が登録されています。カレンダーの日をタップすると、その日に登録した現場が出ます。</p>" +
+              '<div class="cal">' +
+              '<div class="cal-head">' +
+              '<button type="button" class="btn-ghost cal-nav" data-cal-nav="-1" aria-label="前の月を表示">◀ 前の月</button>' +
+              '<p class="cal-title num">' + calYear + "年" + (calMonth + 1) + "月</p>" +
+              '<button type="button" class="btn-ghost cal-nav" data-cal-nav="1" aria-label="次の月を表示">次の月 ▶</button>' +
+              "</div>" +
+              '<div class="cal-grid cal-dow-row" aria-hidden="true">' +
+              WEEKDAYS.map(function (w, i) {
+                return '<span class="cal-dow dow-' + i + '">' + w + "</span>";
+              }).join("") +
+              "</div>" +
+              '<div class="cal-grid" role="group" aria-label="' + calYear + "年" + (calMonth + 1) + '月のカレンダー">';
+            for (var bi = 0; bi < firstDow; bi++) {
+              html += '<span class="cal-blank" aria-hidden="true"></span>';
+            }
+            for (var d = 1; d <= daysInMonth; d++) {
+              var dKey = dayKey(calYear, calMonth, d);
+              var cnt = byDate[dKey] ? byDate[dKey].length : 0;
+              var dow = new Date(calYear, calMonth, d).getDay();
               html +=
-                '<li class="date-group' + (open ? " open" : "") + '">' +
-                '<button type="button" class="date-head" data-date-key="' +
-                esc(key) + '" aria-expanded="' + (open ? "true" : "false") +
-                '" aria-label="' + esc(label) + "に登録した現場 " +
-                byDate[key].length + '件を' + (open ? "閉じる" : "開く") + '">' +
-                '<span class="date-text num">' + esc(label) + "</span>" +
-                '<span class="date-count num">' + byDate[key].length + "件</span>" +
-                (open
-                  ? ""
-                  : '<span class="date-hint">タップで開く</span>') +
-                '<span class="chev">' + icon("chev", 26) + "</span>" +
+                '<button type="button" class="cal-day' +
+                (dKey === todayKey ? " today" : "") +
+                (dKey === selKey ? " selected" : "") +
+                '" data-cal-day="' + dKey + '" aria-pressed="' +
+                (dKey === selKey ? "true" : "false") +
+                '" aria-label="' + esc(fmtDate(dKey)) +
+                (cnt ? "、現場" + cnt + "件" : "") + '">' +
+                '<span class="cal-num num dow-' + dow + '">' + d + "</span>" +
+                (cnt
+                  ? '<span class="cal-count num">' + cnt + "件</span>"
+                  : '<span class="cal-count none" aria-hidden="true">・</span>') +
                 "</button>";
-              if (open) {
-                html += '<ul class="date-sites">';
-                byDate[key].forEach(function (s) {
-                  var meta = [];
-                  if (s.client_name) meta.push("お客様：" + s.client_name);
-                  if (s.work_type) meta.push(s.work_type);
-                  if (s.address) meta.push(s.address);
-                  meta.push("写真 " + s.photo_count + " 枚");
-                  html +=
-                    '<li><button type="button" class="site-row" data-site-id="' +
-                    s.id + '" aria-label="' + esc(s.name) + " の詳細を開く\">" +
-                    (s.latest_photo_url
-                      ? '<img class="thumb" src="' + esc(s.latest_photo_url) +
-                        '" alt="" loading="lazy">'
-                      : '<span class="thumb-none">' + icon("camera", 22) +
-                        "</span>") +
-                    '<span class="row-main"><span class="row-top">' +
-                    '<span class="row-name">' + esc(s.name) + "</span>" +
-                    statusChip(s.status) +
-                    sourceChip(s.source) + "</span>" +
-                    '<span class="row-meta">' + esc(meta.join(" ・ ")) +
-                    "</span></span>" +
-                    '<span class="row-open">開く →</span>' +
-                    "</button></li>";
-                });
-                html += "</ul>";
-              }
-              html += "</li>";
-            });
-            html += "</ul>";
+            }
+            html += "</div></div>";
+
+            /* 選んだ日の現場 */
+            var daySites = byDate[selKey] || [];
+            html +=
+              '<h3 class="cal-day-title">' + esc(fmtDate(selKey)) +
+              "に登録した現場" +
+              '<span class="date-count num">' + daySites.length + "件</span></h3>";
+            if (daySites.length === 0) {
+              html +=
+                '<p class="cal-empty">この日に登録した現場はありません。カレンダーで「○件」と出ている日をタップしてください。</p>';
+            } else {
+              html += '<ul class="date-sites cal-sites">';
+              daySites.forEach(function (s) {
+                html += "<li>" + siteRowHtml(s) + "</li>";
+              });
+              html += "</ul>";
+            }
+            /* 登録日が分からない現場はカレンダーに出ないので、下に並べる */
+            if (byDate[""] && byDate[""].length) {
+              html +=
+                '<h3 class="cal-day-title">登録日が不明な現場' +
+                '<span class="date-count num">' + byDate[""].length + "件</span></h3>" +
+                '<ul class="date-sites cal-sites">';
+              byDate[""].forEach(function (s) {
+                html += "<li>" + siteRowHtml(s) + "</li>";
+              });
+              html += "</ul>";
+            }
             box2.innerHTML = html;
-            box2.querySelectorAll("[data-date-key]").forEach(function (btn) {
+            box2.querySelectorAll("[data-cal-nav]").forEach(function (btn) {
               btn.addEventListener("click", function () {
-                var key = btn.getAttribute("data-date-key");
-                var nowOpen = btn.getAttribute("aria-expanded") === "true";
-                listState.openDates[key] = !nowOpen;
+                var delta = Number(btn.getAttribute("data-cal-nav"));
+                var nd = new Date(calYear, calMonth + delta, 1);
+                listState.calCursor =
+                  nd.getFullYear() + "-" + pad2(nd.getMonth() + 1);
+                loadSiteResults();
+              });
+            });
+            box2.querySelectorAll("[data-cal-day]").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                listState.selectedDay = btn.getAttribute("data-cal-day");
                 loadSiteResults();
               });
             });
