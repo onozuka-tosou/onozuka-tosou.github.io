@@ -1088,8 +1088,8 @@ function renderDetail(id){
   // 現場記録表
   html += '<button type="button" class="btn block" id="sheetBtn" style="margin-top:14px">現場記録表</button>';
   // 見積り / 請求書 (text-only headers, tap to open)
-  html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadEst"><span class="h">見積り</span><span class="sum">合言葉で開きます（社長のみ）</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyEst" style="display:none"></div></div>';
-  html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadInv"><span class="h">請求書</span><span class="sum">合言葉で開きます（社長のみ）</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyInv" style="display:none"></div></div>';
+  html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadEst"><span class="h">見積り</span><span class="sum">暗証番号で開きます（社長のみ）</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyEst" style="display:none"></div></div>';
+  html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadInv"><span class="h">請求書</span><span class="sum">暗証番号で開きます（社長のみ）</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyInv" style="display:none"></div></div>';
 
   app.innerHTML = html;
   wireSecBoxes(app);
@@ -1216,19 +1216,19 @@ const st = await api("/gpin");
 pinIsSet = st.set;
 }catch(e){ body.innerHTML = '<p class="err">'+esc(e.message)+'</p>'; return;}
 if(!pinIsSet){
-body.innerHTML = '<p>最初に、社長用の合言葉（数字4〜8桁）を決めてください。見積り・請求書は合言葉を入れた人だけが開けます。</p>' +
-'<div class="inwrap"><input type="password" inputmode="numeric" class="pinin" id="pinNew" placeholder="合言葉"></div>' +
-'<button type="button" class="btn primary block" id="pinSetBtn" style="margin-top:10px">合言葉を決める</button>';
+body.innerHTML = '<p>最初に、社長用の暗証番号（数字4〜8桁）を決めてください。見積り・請求書は暗証番号を入れた人だけが開けます。</p>' +
+'<div class="inwrap"><input type="password" inputmode="numeric" class="pinin" id="pinNew" placeholder="暗証番号"></div>' +
+'<button type="button" class="btn primary block" id="pinSetBtn" style="margin-top:10px">暗証番号を決める</button>';
 body.querySelector("#pinSetBtn").onclick = async ()=>{
 const pin = body.querySelector("#pinNew").value.trim();
-if(!/^\d{4,8}$/.test(pin)){ alert("合言葉は数字4〜8桁で入力してください"); return;}
+if(!/^\d{4,8}$/.test(pin)){ alert("暗証番号は数字4〜8桁で入力してください"); return;}
 try{ await api("/gpin", {method:"PUT", body:{pin}}); pinIsSet = true; pinSession = pin; fillDocSection(kind, rec, body);}
 catch(e){ alert(e.message);}
 };
 return;
 }
-body.innerHTML = '<p>合言葉を入れてください。</p>' +
-'<div class="inwrap"><input type="password" inputmode="numeric" class="pinin" id="pinIn" placeholder="合言葉"></div>' +
+body.innerHTML = '<p>暗証番号を入れてください。</p>' +
+'<div class="inwrap"><input type="password" inputmode="numeric" class="pinin" id="pinIn" placeholder="暗証番号"></div>' +
 '<p class="err hidden" id="pinErr"></p>' +
 '<button type="button" class="btn primary block" id="pinOpenBtn" style="margin-top:10px">開く</button>';
 body.querySelector("#pinOpenBtn").onclick = async ()=>{
@@ -1236,7 +1236,7 @@ const pin = body.querySelector("#pinIn").value.trim();
 try{
 const r = await api("/gpin/verify", {method:"POST", body:{pin}});
 if(r.ok){ pinSession = pin; fillDocSection(kind, rec, body);}
-else { const er = body.querySelector("#pinErr"); er.textContent = "合言葉が違います"; er.classList.remove("hidden");}
+else { const er = body.querySelector("#pinErr"); er.textContent = "暗証番号が違います"; er.classList.remove("hidden");}
 }catch(e){ alert(e.message);}
 };
 return;
