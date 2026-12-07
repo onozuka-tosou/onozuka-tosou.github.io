@@ -1266,16 +1266,19 @@ body.innerHTML = html;
 body.querySelector("#docNew").onclick = ()=>renderDocForm(kind, rec, null);
 body.querySelector("#docLock").onclick = ()=>{ pinSession = ""; renderDetail(rec.id);};
 body.querySelector("#docPinChange").onclick = ()=>{
-body.innerHTML = '<p>新しい暗証番号（数字4〜8桁）を入れてください。</p>' +
-'<div class="inwrap"><input type="password" inputmode="numeric" class="pinin" id="pinChangeNew" placeholder="新しい暗証番号"></div>' +
+body.innerHTML = '<p>今の暗証番号と、新しい暗証番号（数字4〜8桁）を入れてください。</p>' +
+'<div class="inwrap"><input type="password" inputmode="numeric" class="pinin" id="pinChangeCur" placeholder="今の暗証番号"></div>' +
+'<div class="inwrap" style="margin-top:8px"><input type="password" inputmode="numeric" class="pinin" id="pinChangeNew" placeholder="新しい暗証番号"></div>' +
+'<p class="err hidden" id="pinChangeErr"></p>' +
 '<button type="button" class="btn primary block" id="pinChangeBtn" style="margin-top:10px">変更する</button>' +
 '<button type="button" class="btn block" id="pinChangeCancel" style="margin-top:8px">やめる</button>';
 body.querySelector("#pinChangeCancel").onclick = ()=>fillDocSection(kind, rec, body);
 body.querySelector("#pinChangeBtn").onclick = async ()=>{
+const cur = body.querySelector("#pinChangeCur").value.trim();
 const np = body.querySelector("#pinChangeNew").value.trim();
 if(!/^\d{4,8}$/.test(np)){ alert("暗証番号は数字4〜8桁で入力してください"); return;}
-try{ await api("/gpin", {method:"PUT", body:{pin: np, currentPin: pinSession}}); pinSession = np; alert("暗証番号を変更しました"); fillDocSection(kind, rec, body);}
-catch(e){ alert(e.message);}
+try{ await api("/gpin", {method:"PUT", body:{pin: np, currentPin: cur}}); pinSession = np; alert("暗証番号を変更しました"); fillDocSection(kind, rec, body);}
+catch(e){ const er = body.querySelector("#pinChangeErr"); er.textContent = e.message; er.classList.remove("hidden");}
 };
 };
 body.querySelectorAll("[data-doc-view]").forEach(b=>b.onclick = ()=>{
