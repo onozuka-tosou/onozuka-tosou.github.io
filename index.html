@@ -1075,11 +1075,14 @@ function renderDetail(id){
   // アルバム
   const albumBody =
     '<button type="button" class="btn blue block" id="albumAdd">写真を追加</button>' +
+    '<button type="button" class="btn primary block" id="albumShow" style="margin-top:8px">アルバムを見る</button>' +
+    '<div id="albumList" style="display:none">' +
     '<p class="muted">全記録の写真が記録ごとにまとまって表示されます（共有アルバム）。写真をタップすると情報を入力できます。</p>' +
     (albumGroupsHtml(p =>
       '<button type="button" class="phcell" data-album-photo="'+p.id+'"><img src="'+esc(photoUrl(p))+'" alt="" loading="lazy">' +
       (p.stage ? '<span class="stage">'+esc(p.stage)+'</span>' : "") +
-      (p.recordId===rec.id ? '<span class="own">この記録</span>' : "") + '</button>') || '<p class="muted">アルバムにはまだ写真がありません。</p>');
+      (p.recordId===rec.id ? '<span class="own">この記録</span>' : "") + '</button>') || '<p class="muted">アルバムにはまだ写真がありません。</p>') +
+    '</div>';
   html += secBox("アルバム", "全" + PHOTOS.length + "枚（この記録 " + own.length + "枚）", false, albumBody, "albumSec");
   // ビフォーアフター (independent section next to album)
   const baBody = '<div class="ba-slots">' + detailBaSlotHtml(rec,"before") + detailBaSlotHtml(rec,"after") + '</div>' +
@@ -1112,6 +1115,14 @@ function renderDetail(id){
       const sec = document.getElementById("albumSec");
       if(sec){ const body = sec.querySelector(".sec-body"); body.style.display=""; sec.querySelector(".arr").textContent="▲"; }
     });
+  };
+  const albumShowBtn = document.getElementById("albumShow");
+  if(albumShowBtn) albumShowBtn.onclick = ()=>{
+    const list = document.getElementById("albumList");
+    if(!list) return;
+    const open = list.style.display !== "none";
+    list.style.display = open ? "none" : "";
+    albumShowBtn.textContent = open ? "アルバムを見る" : "アルバムを閉じる";
   };
   app.querySelectorAll("[data-album-photo]").forEach(b=>b.onclick = ()=>{
     const p = photoById(Number(b.dataset.albumPhoto));
