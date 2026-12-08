@@ -278,7 +278,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026120843";
+const PAGE_BUILD = "2026120845";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1224,8 +1224,8 @@ doc += '<h4>写真（' + own.length + '枚）</h4><div class="phlist">' + own.ma
 '</figcaption></figure>').join("") + '</div>';
 }
 doc += '<div style="margin-top:14mm;text-align:right">' +
-'<div class="brush" style="font-size:26px;line-height:1.3;color:#16307a">有限会社 小野塚塗装</div>' +
-'<div class="brush" style="font-size:16px;color:#333;margin-top:1mm">代表取締役 小野塚 満</div></div></div>';
+'<div style="font-family:\'Hiragino Mincho ProN\',\'YuMincho\',serif;font-weight:700;font-size:25px;letter-spacing:.12em;line-height:1.3;color:#16307a">有限会社 小野塚塗装</div>' +
+'<div style="font-size:13px;letter-spacing:.22em;color:#333;margin-top:2mm">代表取締役 小野塚 満</div></div></div>';
 app.innerHTML = '<button class="btn small" id="rsBack">◀ 記録に戻る</button>' +
 '<h2 class="sec">現場記録表</h2>' +
 '<button class="btn primary block" id="rsPreview">印刷プレビュー</button>' +
