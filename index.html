@@ -285,7 +285,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026120920";
+const PAGE_BUILD = "2026120921";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1234,7 +1234,6 @@ const rows = [
 ["お客様名", rec.customerName], ["電話番号", rec.customerPhone], ["住所", rec.customerAddress],
 ["担当者", rec.staff], ["施工箇所", rec.workArea], ["工程", rec.process], ["天候", rec.weather],
 ["工事の状態", rec.status], ["着工日", fmtDate(rec.startDate)], ["完工予定日", fmtDate(rec.plannedEndDate)],
-["使用塗料", [rec.paintMaker, rec.paintProduct, rec.paintColor, rec.paintDilution, rec.paintAmount].filter(Boolean).join(" / ")],
 ].filter(r=>r[1]);
 let doc = '<div class="a4 sheet">' +
 '<div style="background:#16307a;color:#fff;border-radius:10px;border-bottom:4px solid #2f9be8;padding:12px 14px;display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact">' +
@@ -1244,6 +1243,8 @@ let doc = '<div class="a4 sheet">' +
 '<div class="docttl" style="letter-spacing:.3em;text-indent:.3em;text-align:center">現場記録表</div>' +
 '<div class="docdate" style="text-align:right;margin-bottom:3mm">'+esc(fmtDate(todayStr()))+'</div>' +
 '<table>' + rows.map(r=>'<tr><th style="width:26%;text-align:left">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("") + '</table>';
+const paintRows = [["メーカー", rec.paintMaker], ["商品名", rec.paintProduct], ["色", rec.paintColor], ["希釈率", rec.paintDilution], ["使用量", rec.paintAmount]].filter(r=>r[1]);
+if(paintRows.length) doc += '<h4>使用塗料</h4><table>' + paintRows.map(r=>'<tr><th style="width:26%;text-align:left">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("") + '</table>';
 if(rec.memo) doc += '<h4>メモ</h4><div style="white-space:pre-wrap">'+esc(rec.memo)+'</div>';
 if(bp || ap){
 doc += '<h4>ビフォーアフター</h4><div class="ba-pair">' +
