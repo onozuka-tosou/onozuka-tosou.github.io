@@ -446,7 +446,6 @@ function renderHome(){
   const noDate = RECORDS.filter(r=>!r.workDate);
   app.innerHTML =
     '<button class="big-add" id="addBtn">＋ 新しい現場を追加</button>' +
-    '<button type="button" class="btn primary block" id="albumBtn" style="margin-top:10px;font-size:17px;padding:14px">アルバムを見る（全'+PHOTOS.length+'枚）</button>' +
     '<div class="cal-head"><div class="ym">'+calYear+'年'+(calMonth+1)+'月</div>' +
     '<div class="cal-nav"><button class="btn small" id="prevM">◀ 前月</button>' +
     '<button class="btn small" id="todayBtn">今日へ</button>' +
@@ -456,7 +455,6 @@ function renderHome(){
     (dayRecs.length ? dayRecs.map(recCardHtml).join("") : '<p class="muted">この日の記録はまだありません。</p>') +
     (noDate.length ? '<div class="day-head">日付が未設定の記録</div>' + noDate.map(recCardHtml).join("") : "");
   document.getElementById("addBtn").onclick = ()=>renderForm(null);
-  document.getElementById("albumBtn").onclick = ()=>renderAlbum();
   document.getElementById("prevM").onclick = ()=>{ calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderHome(); };
   document.getElementById("nextM").onclick = ()=>{ calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderHome(); };
   document.getElementById("todayBtn").onclick = ()=>{ const n=new Date(); calYear=n.getFullYear(); calMonth=n.getMonth(); selDate=todayStr(); renderHome(); };
@@ -465,21 +463,6 @@ function renderHome(){
   });
   app.querySelectorAll("[data-open-rec]").forEach(el=>{
     el.onclick = ()=>renderDetail(Number(el.dataset.openRec));
-  });
-}
-function renderAlbum(){
-  window.scrollTo(0,0);
-  app.innerHTML =
-    '<button type="button" class="btn small" id="albumBack">◀ 戻る</button>' +
-    '<h2 class="sec">アルバム（全'+PHOTOS.length+'枚）</h2>' +
-    '<p class="muted">全記録の写真が記録ごとにまとまって表示されます。写真をタップすると情報を入力できます。</p>' +
-    (albumGroupsHtml(p =>
-      '<button type="button" class="phcell" data-album-photo="'+p.id+'"><img src="'+esc(photoUrl(p))+'" alt="" loading="lazy">' +
-      (p.stage ? '<span class="stage">'+esc(p.stage)+'</span>' : "") + '</button>') || '<p class="muted">アルバムにはまだ写真がありません。</p>');
-  document.getElementById("albumBack").onclick = ()=>renderHome();
-  app.querySelectorAll("[data-album-photo]").forEach(b=>b.onclick = ()=>{
-    const p = photoById(Number(b.dataset.albumPhoto));
-    if(p) openPhotoSheet(p, {mode:"detail", recordId: p.recordId});
   });
 }
 function recCardHtml(r){
