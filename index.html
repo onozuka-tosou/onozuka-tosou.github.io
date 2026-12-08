@@ -233,6 +233,18 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .a4 .phlist img{aspect-ratio:4/3}
 .a4 figcaption{font-size:11.5px;margin-top:2px}
 .a4 h4{margin:6mm 0 2mm;font-size:14px;border-left:4px solid #16307a;padding-left:6px}
+
+/* ---------- 現場記録表（見やすく大きめ） ---------- */
+.a4.sheet{font-size:14.5px;line-height:1.65}
+.a4.sheet .docttl{font-size:34px;border-bottom:3px solid #16307a;padding-bottom:3mm}
+.a4.sheet .docdate{font-size:14px;font-weight:700}
+.a4.sheet th,.a4.sheet td{padding:8px 11px;font-size:14px}
+.a4.sheet th{background:#e8eef7;font-weight:700;color:#16307a;white-space:nowrap}
+.a4.sheet tr:nth-child(even) td{background:#f7fafd}
+.a4.sheet h4{margin:8mm 0 3mm;font-size:17px;border-left:6px solid #16307a;padding-left:8px}
+.a4.sheet .ba-pair,.a4.sheet .phlist{gap:12px}
+.a4.sheet figcaption{font-size:13px;margin-top:4px;line-height:1.5}
+.a4.sheet figcaption b{color:#16307a}
 .previewbar{
   position:sticky;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid #ccc;
   padding:10px;display:flex;gap:8px;justify-content:center;z-index:5;
@@ -266,7 +278,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026120830";
+const PAGE_BUILD = "2026120837";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1194,20 +1206,20 @@ const rows = [
 ["工事の状態", rec.status], ["着工日", fmtDate(rec.startDate)], ["完工予定日", fmtDate(rec.plannedEndDate)],
 ["使用塗料", [rec.paintMaker, rec.paintProduct, rec.paintColor, rec.paintDilution, rec.paintAmount].filter(Boolean).join(" / ")],
 ].filter(r=>r[1]);
-let doc = '<div class="a4"><div style="display:flex;justify-content:space-between;align-items:flex-end">' +
+let doc = '<div class="a4 sheet"><div style="display:flex;justify-content:space-between;align-items:flex-end">' +
 '<div class="docttl" style="letter-spacing:.3em">現場記録表</div><div class="docdate">'+esc(fmtDate(todayStr()))+'</div></div>' +
-'<table>' + rows.map(r=>'<tr><th style="width:26%;text-align:left;background:#f3f3f3">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("") + '</table>';
+'<table>' + rows.map(r=>'<tr><th style="width:26%;text-align:left">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("") + '</table>';
 if(rec.memo) doc += '<h4>メモ</h4><div style="white-space:pre-wrap">'+esc(rec.memo)+'</div>';
 if(bp || ap){
 doc += '<h4>ビフォーアフター</h4><div class="ba-pair">' +
-'<figure>'+(bp? '<img src="'+esc(photoUrl(bp))+'"><figcaption>施工前'+(bp.comment? "：" + esc(bp.comment): "")+'</figcaption>': '<div style="border:1px solid #999;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#777">施工前（なし）</div>')+'</figure>' +
-'<figure>'+(ap? '<img src="'+esc(photoUrl(ap))+'"><figcaption>施工後'+(ap.comment? "：" + esc(ap.comment): "")+'</figcaption>': '<div style="border:1px solid #999;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#777">施工後（なし）</div>')+'</figure>' +
+'<figure>'+(bp? '<img src="'+esc(photoUrl(bp))+'"><figcaption><b>施工前</b>'+(bp.comment? "：" + esc(bp.comment): "")+'</figcaption>': '<div style="border:1px solid #999;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#777">施工前（なし）</div>')+'</figure>' +
+'<figure>'+(ap? '<img src="'+esc(photoUrl(ap))+'"><figcaption><b>施工後</b>'+(ap.comment? "：" + esc(ap.comment): "")+'</figcaption>': '<div style="border:1px solid #999;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#777">施工後（なし）</div>')+'</figure>' +
 '</div>';
 }
 if(own.length){
 doc += '<h4>写真（' + own.length + '枚）</h4><div class="phlist">' + own.map(p =>
 '<figure><img src="'+esc(photoUrl(p))+'"><figcaption>' +
-(p.stage? esc(p.stage): "") + (p.comment? (p.stage? "：": "") + esc(p.comment): "") +
+(p.stage? '<b>'+esc(p.stage)+'</b>': "") + (p.comment? (p.stage? "：": "") + esc(p.comment): "") +
 '</figcaption></figure>').join("") + '</div>';
 }
 doc += '<div style="margin-top:8mm;font-size:11px;color:#555">有限会社 小野塚塗装</div></div>';
