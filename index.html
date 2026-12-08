@@ -278,7 +278,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026120837";
+const PAGE_BUILD = "2026120840";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1206,8 +1206,9 @@ const rows = [
 ["工事の状態", rec.status], ["着工日", fmtDate(rec.startDate)], ["完工予定日", fmtDate(rec.plannedEndDate)],
 ["使用塗料", [rec.paintMaker, rec.paintProduct, rec.paintColor, rec.paintDilution, rec.paintAmount].filter(Boolean).join(" / ")],
 ].filter(r=>r[1]);
-let doc = '<div class="a4 sheet"><div style="display:flex;justify-content:space-between;align-items:flex-end">' +
-'<div class="docttl" style="letter-spacing:.3em">現場記録表</div><div class="docdate">'+esc(fmtDate(todayStr()))+'</div></div>' +
+let doc = '<div class="a4 sheet">' +
+'<div class="docttl" style="letter-spacing:.3em;text-indent:.3em;text-align:center">現場記録表</div>' +
+'<div class="docdate" style="text-align:right;margin-bottom:3mm">'+esc(fmtDate(todayStr()))+'</div>' +
 '<table>' + rows.map(r=>'<tr><th style="width:26%;text-align:left">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("") + '</table>';
 if(rec.memo) doc += '<h4>メモ</h4><div style="white-space:pre-wrap">'+esc(rec.memo)+'</div>';
 if(bp || ap){
