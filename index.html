@@ -465,6 +465,21 @@ function renderHome(){
     el.onclick = ()=>renderDetail(Number(el.dataset.openRec));
   });
 }
+function renderAlbum(backFn){
+  window.scrollTo(0,0);
+  app.innerHTML =
+    '<button type="button" class="btn small" id="albumBack">◀ 戻る</button>' +
+    '<h2 class="sec">アルバム（全'+PHOTOS.length+'枚）</h2>' +
+    '<p class="muted">全記録の写真が記録ごとにまとまって表示されます。写真をタップすると情報を入力できます。</p>' +
+    (albumGroupsHtml(p =>
+      '<button type="button" class="phcell" data-album-photo="'+p.id+'"><img src="'+esc(photoUrl(p))+'" alt="" loading="lazy">' +
+      (p.stage ? '<span class="stage">'+esc(p.stage)+'</span>' : "") + '</button>') || '<p class="muted">アルバムにはまだ写真がありません。</p>');
+  document.getElementById("albumBack").onclick = ()=>{ if(backFn) backFn(); else renderHome(); };
+  app.querySelectorAll("[data-album-photo]").forEach(b=>b.onclick = ()=>{
+    const p = photoById(Number(b.dataset.albumPhoto));
+    if(p) openPhotoSheet(p, {mode:"detail", recordId: p.recordId});
+  });
+}
 function recCardHtml(r){
   return '<button class="card" data-open-rec="'+r.id+'"><span class="t">'+esc(titleOf(r))+'</span>' +
     (r.status ? '<span class="stbadge '+statusClass(r.status)+'">'+esc(r.status)+'</span>' : '') + '</button>';
@@ -597,7 +612,8 @@ function drawForm(isNew, recId){
       (p.stage ? '<span class="stage">'+esc(p.stage)+'</span>' : "") + '</button>').join("") + '</div>' +
       '<p class="muted">写真をタップすると情報を入力できます。</p>';
   }
-  albumHtml += '<div id="pendWrap"></div>' +
+  albumHtml = '<button type="button" class="btn primary block" id="formAlbumShow" style="margin-bottom:10px">アルバムを見る</button>' + albumHtml +
+    '<div id="pendWrap"></div>' +
     '<button type="button" class="btn blue block" id="addPhotoBtn" style="margin-top:10px">写真を追加</button>' +
     '<p class="muted">写真は「保存する」を押した時に登録されます。区分は写真ごとに下の入力欄で入れられます。</p>';
 
@@ -644,6 +660,7 @@ function drawForm(isNew, recId){
     const p = photoById(Number(b.dataset.formPhoto));
     if(p) openPhotoSheet(p, {mode:"form", recordId: recId});
   });
+  document.getElementById("formAlbumShow").onclick = ()=>{ collectForm(); renderAlbum(()=>drawForm(isNew, recId)); };
   document.getElementById("addPhotoBtn").onclick = ()=>{
     pickFiles(async files=>{
       for(const f of files){
