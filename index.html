@@ -113,11 +113,13 @@ input[type=date]{-webkit-appearance:none;appearance:none}
   max-width:100%;overflow-wrap:anywhere;background:#eaf2fd;border:1px solid #9dbfe8;color:#16307a;
   border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;
 }
-.sugwrap{display:inline-flex;align-items:center;gap:2px;max-width:100%}
-.schipx{
-  flex:0 0 auto;background:#fdecec;border:1px solid #e8a09d;color:#b3261e;border-radius:999px;
-  width:26px;height:26px;font-size:14px;font-weight:700;line-height:1;padding:0;
+.schip.del{background:#fdecec;border-color:#e8a09d;color:#b3261e}
+.sugedit{
+  margin-left:auto;background:#fff;border:1.5px solid #16307a;color:#16307a;border-radius:999px;
+  padding:4px 12px;font-size:12px;font-weight:700;
 }
+.sughead{display:flex;align-items:center;margin:2px 4px 6px}
+.sughead .cap{margin:0}
 .chipbtn{
   border:2px solid #b9c6d4;background:#fff;color:#33475c;border-radius:999px;
   padding:9px 16px;font-weight:700;font-size:15px;min-height:46px;
@@ -283,7 +285,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026120919";
+const PAGE_BUILD = "2026120920";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -396,25 +398,36 @@ function closeSuggest(){ if(openPanel){ openPanel.remove(); openPanel = null; } 
 function attachSuggest(input, key){
   if(!input || input.dataset.sug) return; input.dataset.sug = "1";
   const wrap = input.closest(".inwrap") || input.parentElement;
+  let editMode = false;
   function render(){
     closeSuggest();
     const q = input.value.trim();
-    const vals = suggestValues(key).filter(v=>v!==input.value && (!q || v.indexOf(q)>=0)).slice(0,8);
-    if(!vals.length) return;
+    const vals = suggestValues(key).filter(v=>v!==input.value && (!q || v.indexOf(q)>=0)).slice(0, editMode ? 30 : 8);
+    if(!vals.length && !editMode) return;
     const panel = document.createElement("div");
     panel.className = "suggest-panel";
-    panel.innerHTML = '<div class="cap">前に使った文字（タップで入力・×で履歴から消す）</div>';
+    const head = document.createElement("div"); head.className = "sughead";
+    const cap = document.createElement("div"); cap.className = "cap";
+    cap.textContent = editMode ? "消したい文字をタップしてください" : "前に使った文字（タップで入力）";
+    const tog = document.createElement("button");
+    tog.type = "button"; tog.className = "sugedit"; tog.textContent = editMode ? "完了" : "履歴を編集";
+    tog.addEventListener("mousedown", ev=>{ ev.preventDefault(); editMode = !editMode; render(); });
+    head.appendChild(cap); head.appendChild(tog);
+    panel.appendChild(head);
     const row = document.createElement("div"); row.className = "chiprow";
+    if(!vals.length){
+      const none = document.createElement("div"); none.className = "cap"; none.textContent = "履歴はありません";
+      row.appendChild(none);
+    }
     vals.forEach(v=>{
-      const wrapS = document.createElement("span"); wrapS.className = "sugwrap";
       const b = document.createElement("button");
-      b.type = "button"; b.className = "schip"; b.textContent = v;
-      b.addEventListener("mousedown", ev=>{ ev.preventDefault(); input.value = v; closeSuggest(); input.dispatchEvent(new Event("input",{bubbles:true})); input.dispatchEvent(new Event("change",{bubbles:true})); });
-      const x = document.createElement("button");
-      x.type = "button"; x.className = "schipx"; x.textContent = "×"; x.setAttribute("aria-label", "履歴から消す");
-      x.addEventListener("mousedown", ev=>{ ev.preventDefault(); ev.stopPropagation(); if(confirm("「"+v+"」を履歴から消しますか？")){ hideSug(key, v); render(); } });
-      wrapS.appendChild(b); wrapS.appendChild(x);
-      row.appendChild(wrapS);
+      b.type = "button"; b.className = editMode ? "schip del" : "schip"; b.textContent = editMode ? ("× " + v) : v;
+      if(editMode){
+        b.addEventListener("mousedown", ev=>{ ev.preventDefault(); hideSug(key, v); render(); });
+      } else {
+        b.addEventListener("mousedown", ev=>{ ev.preventDefault(); input.value = v; closeSuggest(); input.dispatchEvent(new Event("input",{bubbles:true})); input.dispatchEvent(new Event("change",{bubbles:true})); });
+      }
+      row.appendChild(b);
     });
     panel.appendChild(row);
     wrap.appendChild(panel);
