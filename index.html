@@ -265,6 +265,17 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 <script>
 "use strict";
 
+/* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
+const PAGE_BUILD = "2026120819";
+(async()=>{ try{
+  const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
+  if(!r.ok) return;
+  const t = (await r.text()).trim();
+  if(t && t !== PAGE_BUILD && !location.search.includes("v=" + t)){
+    location.replace(location.pathname + "?v=" + t);
+  }
+}catch(e){} })();
+
 /* ================= API / state ================= */
 const API = (window.GENBA_API_URL || "https://onozuka-genba.y-sayama2525.workers.dev/onozuka-genba-2026").replace(/\/+$/,"");
 let RECORDS = [];          // all records
