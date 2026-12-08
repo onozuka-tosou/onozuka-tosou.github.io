@@ -278,7 +278,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026120911";
+const PAGE_BUILD = "2026120914";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1207,8 +1207,11 @@ const rows = [
 ["使用塗料", [rec.paintMaker, rec.paintProduct, rec.paintColor, rec.paintDilution, rec.paintAmount].filter(Boolean).join(" / ")],
 ].filter(r=>r[1]);
 let doc = '<div class="a4 sheet">' +
-'<div style="text-align:center;margin-bottom:4mm"><div style="font-size:13px;letter-spacing:.4em;text-indent:.4em">有限会社</div>' +
-'<div style="font-weight:700;font-size:30px;letter-spacing:.3em;text-indent:.3em;line-height:1.25;white-space:nowrap">小野塚塗装</div></div>' +
+'<div style="background:#16307a;color:#fff;border-radius:10px;border-bottom:4px solid #2f9be8;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact">' +
+'<svg width="46" height="46" viewBox="0 0 48 48"><path d="M6 26 L24 8 L42 26" fill="none" stroke="#7cc4f0" stroke-width="4" stroke-linecap="round"/><path d="M12 24 V40 H36 V24" fill="none" stroke="#ffffff" stroke-width="3.4"/><rect x="20.5" y="29" width="7" height="11" fill="#7cc4f0"/></svg>' +
+'<div><div style="font-size:13px;letter-spacing:.35em;color:#bcd7ff;line-height:1.2">有限会社</div>' +
+'<div style="font-size:30px;font-weight:800;line-height:1.15;letter-spacing:.06em">小野塚塗装</div></div>' +
+'<div style="margin-left:auto;background:#2f9be8;color:#fff;font-weight:700;font-size:15px;padding:6px 14px;border-radius:999px;white-space:nowrap">現場記録</div></div>' +
 '<div class="docttl" style="letter-spacing:.3em;text-indent:.3em;text-align:center">現場記録表</div>' +
 '<div class="docdate" style="text-align:right;margin-bottom:3mm">'+esc(fmtDate(todayStr()))+'</div>' +
 '<table>' + rows.map(r=>'<tr><th style="width:26%;text-align:left">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("") + '</table>';
