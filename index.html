@@ -290,7 +290,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121107";
+const PAGE_BUILD = "2026121108";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1165,7 +1165,7 @@ function renderDetail(id){
   // 現場記録表
   html += '<button type="button" class="btn block" id="sheetBtn" style="margin-top:14px">現場記録表</button>';
   // 見積り / 請求書 (text-only headers, tap to open)
-  html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadEst"><span class="h">見積り</span><span class="sum">暗証番号で開きます</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyEst" style="display:none"></div></div>';
+  html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadEst"><span class="h">見積書</span><span class="sum">暗証番号で開きます</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyEst" style="display:none"></div></div>';
   html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadInv"><span class="h">請求書</span><span class="sum">暗証番号で開きます</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyInv" style="display:none"></div></div>';
 
   app.innerHTML = html;
@@ -1173,7 +1173,7 @@ function renderDetail(id){
   document.getElementById("backBtn").onclick = ()=>{ if(rec.workDate){ selDate = rec.workDate; const d=new Date(rec.workDate+"T00:00:00"); calYear=d.getFullYear(); calMonth=d.getMonth(); } renderHome(); };
   document.getElementById("editBtn").onclick = ()=>renderForm(rec);
   document.getElementById("delBtn").onclick = async ()=>{
-    if(!confirm("この記録を削除しますか？（写真・見積り・請求書も一緒に削除されます）")) return;
+    if(!confirm("この記録を削除しますか？（写真・見積書・請求書も一緒に削除されます）")) return;
     try{ await api("/records2/"+rec.id, {method:"DELETE"}); await reloadAll(); renderHome(); }
     catch(e){ showErr(e.message); }
   };
@@ -1299,7 +1299,7 @@ if(open) fillDocSection(kind, rec, body);
 }
 async function fillDocSection(kind, rec, body){
 const coll = kind==="est"? "estimates2": "invoices2";
-const label = kind==="est"? "見積り": "請求書";
+const label = kind==="est"? "見積書": "請求書";
 if(!pinSession){
 body.innerHTML = '<p class="muted" id="pinMsg">確認しています…</p>';
 try{
@@ -1307,7 +1307,7 @@ const st = await api("/gpin");
 pinIsSet = st.set;
 }catch(e){ body.innerHTML = '<p class="err">'+esc(e.message)+'</p>'; return;}
 if(!pinIsSet){
-body.innerHTML = '<p>最初に、暗証番号（数字4〜8桁）を決めてください。見積り・請求書は暗証番号を入れた人だけが開けます。</p>' +
+body.innerHTML = '<p>最初に、暗証番号（数字4〜8桁）を決めてください。見積書・請求書は暗証番号を入れた人だけが開けます。</p>' +
 '<div class="inwrap"><input type="password" inputmode="numeric" class="pinin" id="pinNew" placeholder="暗証番号"></div>' +
 '<button type="button" class="btn primary block" id="pinSetBtn" style="margin-top:10px">暗証番号を決める</button>';
 body.querySelector("#pinSetBtn").onclick = async ()=>{
@@ -1474,7 +1474,7 @@ fld("口座名", "d_accountName", bank.accountName, {ph:"例：（有）小野�
 html += '<h2 class="sec">明細</h2><div id="itemList"></div>' +
 '<button type="button" class="btn block" id="addItem">＋ 行を追加</button>' +
 '<div class="totals" id="docTotals"></div>' +
-(isInv && isNew? '<button type="button" class="btn block" id="fromEst">見積りから取り込む</button>': "") +
+(isInv && isNew? '<button type="button" class="btn block" id="fromEst">見積書から取り込む</button>': "") +
 fld("備考", "d_notes", doc? doc.notes: "", {area:true, ph:"例：お振込み手数料はご負担ください"}) +
 '</form><div class="savebar"><div class="inner">' +
 '<button class="btn" id="docCancel">キャンセル</button>' +
@@ -1525,9 +1525,9 @@ fromEst.onclick = async ()=>{
 try{
 const data = await docApi("/estimates2?recordId=" + rec.id);
 const ests = data.estimates || [];
-if(!ests.length){ alert("この記録には見積りがありません"); return;}
-openSheet('<h3>取り込む見積りを選ぶ</h3>' + ests.map(e =>
-'<button type="button" class="card" data-est-pick="'+e.id+'"><span class="t" style="font-size:16px">'+esc(e.title||"見積り")+'</span></button>').join(""),
+if(!ests.length){ alert("この記録には見積書がありません"); return;}
+openSheet('<h3>取り込む見積書を選ぶ</h3>' + ests.map(e =>
+'<button type="button" class="card" data-est-pick="'+e.id+'"><span class="t" style="font-size:16px">'+esc(e.title||"見積書")+'</span></button>').join(""),
 (sheet)=>{
 sheet.querySelectorAll("[data-est-pick]").forEach(b=>b.onclick = ()=>{
 const e = ests.find(x=>x.id===Number(b.dataset.estPick));
