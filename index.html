@@ -211,11 +211,15 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .totals .grand{font-size:19px;font-weight:800;border-top:1px solid #c9d6e4;margin-top:6px;padding-top:8px}
 
 /* ---------- A4 document ---------- */
-.docwrap{background:#8b98a8;min-height:100%;padding:10px}
+.docwrap{background:#8b98a8;min-height:100%;padding:10px;overflow-x:auto}
 .a4{
   background:#fff;color:#111;width:210mm;max-width:100%;min-height:297mm;margin:0 auto;
   padding:16mm 14mm;box-shadow:0 2px 14px rgba(0,0,0,.3);font-size:13px;line-height:1.5;
 }
+.a4.docpaper{min-width:640px}
+.a4.docpaper .docttl{white-space:nowrap}
+.a4.docpaper .docdate{white-space:nowrap}
+.a4.docpaper .comp .cname{white-space:nowrap}
 .a4 .docttl{font-size:30px;font-weight:700;letter-spacing:.55em;text-align:left;margin:2mm 0 6mm}
 .a4 .docdate{text-align:right;font-size:13px}
 .a4 .addr{font-size:17px;border-bottom:1.5px solid #111;padding-bottom:2px;display:inline-block;min-width:55mm}
@@ -264,6 +268,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
   #printRoot,#printRoot *{visibility:visible}
   #printRoot{position:absolute;left:0;top:0;width:100%}
   #printRoot .a4{box-shadow:none;margin:0;max-width:none;width:100%;min-height:auto;padding:10mm 8mm}
+  #printRoot .a4.docpaper{min-width:0}
   .previewbar{display:none !important}
   @page{size:A4;margin:8mm}
 }
@@ -285,7 +290,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026120921";
+const PAGE_BUILD = "2026121017";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1408,14 +1413,14 @@ bankHtml = '<div class="bankbox"><table>' +
 '<tr><td>・' + esc(d.bank.accountType) + '</td><td>' + esc(d.bank.accountNumber) + '</td></tr>' +
 '<tr><td>・口座名</td><td>' + esc(d.bank.accountName) + '</td></tr></table></div>';
 }
-return '<div class="a4">' +
+return '<div class="a4 docpaper">' +
 '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
 '<div class="docttl">' + ttl.split("").join(" ") + '</div>' +
 '<div class="docdate">' + esc(reiwa(d.issuedOn) || reiwa(todayStr())) + '</div></div>' +
 '<table style="margin-bottom:5mm"><tr>' +
 '<td style="border:none;width:52%;vertical-align:top"><span class="addr">' + esc(d.addressee || "") + '</span>' +
 '<div class="greet">' + greet + '</div>' + bankHtml + '</td>' +
-'<td style="border:none;vertical-align:top"><div class="comp">' +
+'<td style="border:none;width:46%;vertical-align:top"><div class="comp">' +
 '<div>' + esc(COMPANY.services) + '</div>' +
 '<div class="cname brush">' + esc(COMPANY.name) + '</div>' +
 '<div class="rep brush">' + esc(COMPANY.rep) + '</div>' +
