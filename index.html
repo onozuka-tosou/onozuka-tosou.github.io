@@ -290,7 +290,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121106";
+const PAGE_BUILD = "2026121107";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1307,7 +1307,7 @@ const st = await api("/gpin");
 pinIsSet = st.set;
 }catch(e){ body.innerHTML = '<p class="err">'+esc(e.message)+'</p>'; return;}
 if(!pinIsSet){
-body.innerHTML = '<p>最初に、社長用の暗証番号（数字4〜8桁）を決めてください。見積り・請求書は暗証番号を入れた人だけが開けます。</p>' +
+body.innerHTML = '<p>最初に、暗証番号（数字4〜8桁）を決めてください。見積り・請求書は暗証番号を入れた人だけが開けます。</p>' +
 '<div class="inwrap"><input type="password" inputmode="numeric" class="pinin" id="pinNew" placeholder="暗証番号"></div>' +
 '<button type="button" class="btn primary block" id="pinSetBtn" style="margin-top:10px">暗証番号を決める</button>';
 body.querySelector("#pinSetBtn").onclick = async ()=>{
