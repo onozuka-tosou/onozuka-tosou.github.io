@@ -290,7 +290,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121105";
+const PAGE_BUILD = "2026121106";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1165,8 +1165,8 @@ function renderDetail(id){
   // 現場記録表
   html += '<button type="button" class="btn block" id="sheetBtn" style="margin-top:14px">現場記録表</button>';
   // 見積り / 請求書 (text-only headers, tap to open)
-  html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadEst"><span class="h">見積り</span><span class="sum">暗証番号で開きます（社長のみ）</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyEst" style="display:none"></div></div>';
-  html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadInv"><span class="h">請求書</span><span class="sum">暗証番号で開きます（社長のみ）</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyInv" style="display:none"></div></div>';
+  html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadEst"><span class="h">見積り</span><span class="sum">暗証番号で開きます</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyEst" style="display:none"></div></div>';
+  html += '<div class="secbox"><button type="button" class="sec-head" id="docHeadInv"><span class="h">請求書</span><span class="sum">暗証番号で開きます</span><span class="arr">▼</span></button><div class="sec-body" id="docBodyInv" style="display:none"></div></div>';
 
   app.innerHTML = html;
   wireSecBoxes(app);
