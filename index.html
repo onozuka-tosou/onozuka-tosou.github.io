@@ -226,6 +226,8 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .a4 .docdate{text-align:right;font-size:13px}
 .a4 .addr{font-size:17px;border-bottom:1.5px solid #111;padding-bottom:2px;display:inline-block;min-width:55mm}
 .a4 .greet{margin-top:4mm;font-size:12.5px}
+.a4 .addrline{font-size:12.5px;margin-top:1.5mm}
+.a4 .validuntil{font-size:12.5px;margin-top:2mm;font-weight:700}
 .a4 .comp{text-align:left;font-size:12px;line-height:1.65}
 .a4 .comp .cname{font-size:20px;line-height:1.3;font-weight:900;text-shadow:.7px 0 0 currentColor}
 .a4 .comp .rep{font-size:14px;font-weight:900;text-shadow:.7px 0 0 currentColor}
@@ -294,7 +296,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121109";
+const PAGE_BUILD = "2026121110";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1442,7 +1444,11 @@ return '<div class="fitbox"><div class="a4 docpaper">' +
 '<div class="docdate">' + esc(reiwa(d.issuedOn) || reiwa(todayStr())) + '</div></div>' +
 '<table style="margin-bottom:5mm"><tr>' +
 '<td style="border:none;width:52%;vertical-align:top"><span class="addr">' + esc(d.addressee || "") + '</span>' +
-'<div class="greet">' + greet + '</div>' + bankHtml + '</td>' +
+(d.addresseeAddress? '<div class="addrline">' + esc(d.addresseeAddress) + '</div>': "") +
+(d.addresseePhone? '<div class="addrline">TEL ' + esc(d.addresseePhone) + '</div>': "") +
+'<div class="greet">' + greet + '</div>' +
+(!isInv && d.validUntil? '<div class="validuntil">有効期限：' + esc(reiwa(d.validUntil)) + '</div>': "") +
+bankHtml + '</td>' +
 '<td style="border:none;width:46%;vertical-align:top"><div class="comp">' +
 '<div>' + esc(COMPANY.services) + '</div>' +
 '<div class="cname brush">' + esc(COMPANY.name) + '</div>' +
@@ -1483,8 +1489,13 @@ const bank = doc && doc.bank? doc.bank: (savedBank || DEFAULT_BANK);
 let html = '<button class="btn small" id="docBack">◀ 記録に戻る</button>' +
 '<h2 class="sec">' + (isNew? label + "を作る": label + "を編集") + '</h2><form id="docForm" autocomplete="off">' +
 fld("宛名", "d_addressee", doc? doc.addressee: defaultAddressee(rec), {ph:"例：〇〇様 / 〇〇不動産 御中"}) +
+fld("相手の住所", "d_addresseeAddress", doc? doc.addresseeAddress: (rec.customerAddress || ""), {ph:"例：新潟県長岡市〇〇町1-2-3"}) +
+fld("相手の電話番号", "d_addresseePhone", doc? doc.addresseePhone: (rec.customerPhone || rec.companyPhone || ""), {ph:"例：090-0000-0000", type:"tel"}) +
 fld("件名（工事名）", "d_title", doc? doc.title: (rec.title || titleOf(rec)), {ph:"例：〇〇様邸 外壁塗装工事"}) +
 fld("発行日", "d_issuedOn", doc? doc.issuedOn: todayStr(), {type:"date"});
+if(!isInv){
+html += fld("有効期限", "d_validUntil", doc? doc.validUntil: "", {type:"date"});
+}
 if(isInv){
 html += fld("支払期限", "d_dueOn", doc? doc.dueOn: "", {type:"date"}) +
 '<h2 class="sec">お振込み金融機関</h2>' +
@@ -1556,6 +1567,8 @@ sheet.querySelectorAll("[data-est-pick]").forEach(b=>b.onclick = ()=>{
 const e = ests.find(x=>x.id===Number(b.dataset.estPick));
 if(e){
 document.getElementById("f_d_addressee").value = e.addressee || "";
+document.getElementById("f_d_addresseeAddress").value = e.addresseeAddress || "";
+document.getElementById("f_d_addresseePhone").value = e.addresseePhone || "";
 document.getElementById("f_d_title").value = e.title || "";
 docItems = JSON.parse(JSON.stringify(e.items||[]));
 if(!docItems.length) docItems = [{name:"", quantity:1, unit:"式", unitPrice:""}];
@@ -1573,10 +1586,12 @@ document.getElementById("docSave").onclick = async ()=>{
 const g = id => { const el = document.getElementById("f_" + id); return el? el.value: "";};
 const body = {
 recordId: rec.id,
-addressee: g("d_addressee"), title: g("d_title"), issuedOn: g("d_issuedOn"),
+addressee: g("d_addressee"), addresseeAddress: g("d_addresseeAddress"), addresseePhone: g("d_addresseePhone"),
+title: g("d_title"), issuedOn: g("d_issuedOn"),
 notes: g("d_notes"),
 items: docItems.map(it=>({name: it.name||"", quantity: it.quantity===""?"":Number(it.quantity)||0, unit: it.unit||"式", unitPrice: it.unitPrice===""?"":Number(it.unitPrice)||0})),
 };
+if(!isInv) body.validUntil = g("d_validUntil");
 if(isInv){
 body.dueOn = g("d_dueOn");
 body.bank = { bankName: g("d_bankName"), branch: g("d_branch"), accountType: g("d_accountType"), accountNumber: g("d_accountNumber"), accountName: g("d_accountName")};
