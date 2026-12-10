@@ -296,7 +296,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121110";
+const PAGE_BUILD = "2026121111";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1447,7 +1447,7 @@ return '<div class="fitbox"><div class="a4 docpaper">' +
 (d.addresseeAddress? '<div class="addrline">' + esc(d.addresseeAddress) + '</div>': "") +
 (d.addresseePhone? '<div class="addrline">TEL ' + esc(d.addresseePhone) + '</div>': "") +
 '<div class="greet">' + greet + '</div>' +
-(!isInv && d.validUntil? '<div class="validuntil">有効期限：' + esc(reiwa(d.validUntil)) + '</div>': "") +
+(!isInv && d.validUntil? '<div class="validuntil">有効期限：' + esc(fmtDate(d.validUntil)) + '</div>': "") +
 bankHtml + '</td>' +
 '<td style="border:none;width:46%;vertical-align:top"><div class="comp">' +
 '<div>' + esc(COMPANY.services) + '</div>' +
