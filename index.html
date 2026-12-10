@@ -211,7 +211,9 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .totals .grand{font-size:19px;font-weight:800;border-top:1px solid #c9d6e4;margin-top:6px;padding-top:8px}
 
 /* ---------- A4 document ---------- */
-.docwrap{background:#8b98a8;min-height:100%;padding:10px;overflow-x:auto}
+.docwrap{background:#8b98a8;min-height:100%;padding:10px;overflow:hidden}
+.fitbox{position:relative;margin:0 auto;overflow:hidden}
+.fitbox .a4{margin:0}
 .a4{
   background:#fff;color:#111;width:210mm;max-width:100%;min-height:297mm;margin:0 auto;
   padding:16mm 14mm;box-shadow:0 2px 14px rgba(0,0,0,.3);font-size:13px;line-height:1.5;
@@ -269,6 +271,8 @@ input[type=date]{-webkit-appearance:none;appearance:none}
   #printRoot{position:absolute;left:0;top:0;width:100%}
   #printRoot .a4{box-shadow:none;margin:0;max-width:none;width:100%;min-height:auto;padding:10mm 8mm}
   #printRoot .a4.docpaper{min-width:0}
+  #printRoot .fitbox{width:auto !important;height:auto !important}
+  #printRoot .a4{transform:none !important}
   .previewbar{display:none !important}
   @page{size:A4;margin:8mm}
 }
@@ -290,7 +294,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121108";
+const PAGE_BUILD = "2026121109";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1209,12 +1213,31 @@ function renderDetail(id){
 }
 
 /* ================= print preview ================= */
+function fitPaper(scope){
+const paper = scope.querySelector(".a4.docpaper");
+if(!paper) return;
+const box = paper.parentElement;
+paper.style.transform = "";
+box.style.width = ""; box.style.height = "";
+const w = paper.offsetWidth, h = paper.offsetHeight;
+const avail = box.parentElement.clientWidth - 20;
+const k = Math.min(1, avail / w);
+paper.style.transformOrigin = "top left";
+paper.style.transform = "scale(" + k + ")";
+box.style.width = (w * k) + "px";
+box.style.height = (h * k) + "px";
+}
+window.addEventListener("resize", ()=>{
+const pr = document.getElementById("printRoot");
+if(pr && !pr.classList.contains("hidden")) fitPaper(pr);
+});
 function openPreview(docHtml){
 const pr = document.getElementById("printRoot");
 pr.innerHTML = '<div class="docwrap">' + docHtml + '</div>' +
 '<div class="previewbar"><button type="button" class="btn" id="pvClose">閉じる</button>' +
 '<button type="button" class="btn primary" id="pvPrint">印刷する</button></div>';
 pr.classList.remove("hidden");
+fitPaper(pr);
 pr.style.cssText = "position:fixed;inset:0;overflow:auto;z-index:90;background:#8b98a8";
 window.scrollTo(0,0);
 document.getElementById("pvClose").onclick = closePreview;
@@ -1413,7 +1436,7 @@ bankHtml = '<div class="bankbox"><table>' +
 '<tr><td>・' + esc(d.bank.accountType) + '</td><td>' + esc(d.bank.accountNumber) + '</td></tr>' +
 '<tr><td>・口座名</td><td>' + esc(d.bank.accountName) + '</td></tr></table></div>';
 }
-return '<div class="a4 docpaper">' +
+return '<div class="fitbox"><div class="a4 docpaper">' +
 '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
 '<div class="docttl">' + ttl.split("").join(" ") + '</div>' +
 '<div class="docdate">' + esc(reiwa(d.issuedOn) || reiwa(todayStr())) + '</div></div>' +
@@ -1437,7 +1460,7 @@ rows +
 '<tr><td colspan="4" style="text-align:center;font-weight:700">合　計</td><td style="text-align:right;font-weight:700">' + fmtAmt(t.sub) + '</td></tr></table>' +
 (isInv && d.dueOn? '<div style="margin-top:4mm">お支払期限：' + esc(fmtDate(d.dueOn)) + '</div>': "") +
 (d.notes? '<div style="margin-top:3mm;white-space:pre-wrap">備考：' + esc(d.notes) + '</div>': "") +
-'</div>';
+'</div></div>';
 }
 
 /* ---- document create/edit form ---- */
