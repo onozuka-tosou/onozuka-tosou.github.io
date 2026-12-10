@@ -225,7 +225,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .a4 .addr{font-size:17px;border-bottom:1.5px solid #111;padding-bottom:2px;display:inline-block;min-width:55mm}
 .a4 .greet{margin-top:4mm;font-size:12.5px}
 .a4 .comp{text-align:left;font-size:12px;line-height:1.65}
-.a4 .comp .cname{font-size:20px;line-height:1.3}
+.a4 .comp .cname{font-size:20px;line-height:1.3;font-weight:900;text-shadow:.7px 0 0 currentColor}
 .a4 .comp .rep{font-size:14px}
 .a4 .brush{font-family:"KouzanGyousho","Hiragino Mincho ProN",serif;font-weight:700}
 .a4 table{border-collapse:collapse;width:100%}
@@ -290,7 +290,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121017";
+const PAGE_BUILD = "2026121104";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
