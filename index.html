@@ -301,7 +301,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121210";
+const PAGE_BUILD = "2026121211";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -548,13 +548,14 @@ function drawHomeBody(){
     }).sort((a,b)=> (a.workDate||"") < (b.workDate||"") ? 1 : -1);
     const exact = hits.filter(r=>exactFields(r).some(v=>v && String(v).trim().toLowerCase() === ql));
     const partial = hits.filter(r=>exact.indexOf(r) < 0);
+    const backBtn = '<button type="button" class="btn small" id="searchBack">◀ 戻る</button>';
     if(searchMode === "exact"){
-      body.innerHTML =
+      body.innerHTML = backBtn +
         '<div class="day-head">「'+esc(q)+'」の完全一致（'+exact.length+'件）</div>' +
         (exact.length ? exact.map(searchCardHtml).join("") :
           '<p class="muted">完全一致する記録はありません。「部分一致で検索」に切り替えてみてください。</p>');
     }else{
-      body.innerHTML =
+      body.innerHTML = backBtn +
         '<div class="day-head">「'+esc(q)+'」の検索結果（'+hits.length+'件）</div>' +
         (hits.length ?
           (exact.length ? '<div class="day-head">完全一致（'+exact.length+'件）</div>' + exact.map(searchCardHtml).join("") : "") +
@@ -564,6 +565,12 @@ function drawHomeBody(){
     body.querySelectorAll("[data-open-rec]").forEach(el=>{
       el.onclick = ()=>renderDetail(Number(el.dataset.openRec));
     });
+    document.getElementById("searchBack").onclick = ()=>{
+      searchQ = "";
+      const si = document.getElementById("searchInput");
+      if(si) si.value = "";
+      drawHomeBody();
+    };
     return;
   }
   const counts = {};
