@@ -298,7 +298,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121208";
+const PAGE_BUILD = "2026121209";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -525,14 +525,21 @@ function drawHomeBody(){
   const q = searchQ.trim();
   if(q){
     const terms = q.toLowerCase().split(/[\s　]+/).filter(Boolean);
+    const ql = q.toLowerCase();
+    const exactFields = r => [r.title, titleOf(r), r.customerName, r.companyName,
+      r.propertyName, r.customerAddress, r.customerPhone, r.companyPhone, r.tenantName];
     const hits = RECORDS.filter(r=>{
       const t = recSearchText(r);
       return terms.every(term=>t.includes(term));
     }).sort((a,b)=> (a.workDate||"") < (b.workDate||"") ? 1 : -1);
+    const exact = hits.filter(r=>exactFields(r).some(v=>v && String(v).trim().toLowerCase() === ql));
+    const partial = hits.filter(r=>exact.indexOf(r) < 0);
     body.innerHTML =
       '<div class="day-head">「'+esc(q)+'」の検索結果（'+hits.length+'件）</div>' +
-      (hits.length ? hits.map(searchCardHtml).join("") :
-        '<p class="muted">見つかりませんでした。別の言葉で試してみてください。</p>');
+      (hits.length ?
+        (exact.length ? '<div class="day-head">完全一致（'+exact.length+'件）</div>' + exact.map(searchCardHtml).join("") : "") +
+        (partial.length ? (exact.length ? '<div class="day-head">部分一致（'+partial.length+'件）</div>' : "") + partial.map(searchCardHtml).join("") : "")
+        : '<p class="muted">見つかりませんでした。別の言葉で試してみてください。</p>');
     body.querySelectorAll("[data-open-rec]").forEach(el=>{
       el.onclick = ()=>renderDetail(Number(el.dataset.openRec));
     });
