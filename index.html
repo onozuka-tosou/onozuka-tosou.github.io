@@ -301,7 +301,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121211";
+const PAGE_BUILD = "2026121212";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -514,13 +514,14 @@ function renderHome(){
   app.innerHTML =
     '<button class="big-add" id="addBtn">＋ 新しい現場を追加</button>' +
     '<div class="searchbox"><input type="search" id="searchInput" placeholder="検索（お客様名・住所・施工名など）" value="'+esc(searchQ)+'"></div>' +
-    '<div class="searchmode"><button type="button" id="modePartial" class="'+(searchMode==="partial"?"on":"")+'">部分一致で検索</button>' +
+    '<div class="searchmode" id="searchModeBar" style="display:'+(searchQ.trim()?"flex":"none")+'"><button type="button" id="modePartial" class="'+(searchMode==="partial"?"on":"")+'">部分一致で検索</button>' +
     '<button type="button" id="modeExact" class="'+(searchMode==="exact"?"on":"")+'">完全一致で検索</button></div>' +
     '<div id="homeBody"></div>';
   document.getElementById("addBtn").onclick = ()=>renderForm(null);
   const si = document.getElementById("searchInput");
   si.addEventListener("input", ()=>{
     searchQ = si.value;
+    document.getElementById("searchModeBar").style.display = searchQ.trim() ? "flex" : "none";
     drawHomeBody();
   });
   const setMode = m=>{
@@ -569,6 +570,8 @@ function drawHomeBody(){
       searchQ = "";
       const si = document.getElementById("searchInput");
       if(si) si.value = "";
+      const bar = document.getElementById("searchModeBar");
+      if(bar) bar.style.display = "none";
       drawHomeBody();
     };
     return;
