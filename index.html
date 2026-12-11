@@ -90,13 +90,15 @@ h2.sec{font-size:19px;margin:20px 2px 8px}
 }
 .stbadge.s1{background:#b8860b}.stbadge.s2{background:#2f9be8}.stbadge.s3{background:#e07b00}.stbadge.s4{background:#1e9e62}
 .day-head{font-size:17px;font-weight:800;margin:18px 2px 4px}
+.searchbox{margin:12px 0 2px}
+.card .sub{display:block;font-size:13.5px;font-weight:400;color:#5a6b7d;margin-top:3px;overflow-wrap:anywhere}
 
 /* ---------- forms ---------- */
 .form-card{background:#fff;border:1px solid #d5dde6;border-radius:14px;padding:14px;margin:10px 0}
 label.flabel{display:block;font-weight:700;margin:14px 0 6px}
 label.flabel:first-child{margin-top:0}
 .inwrap{position:relative}
-input[type=text],input[type=tel],input[type=date],input[type=number],textarea,select{
+input[type=text],input[type=tel],input[type=date],input[type=number],input[type=search],textarea,select{
   width:100%;max-width:100%;min-width:0;border:1.5px solid #b9c6d4;border-radius:10px;
   padding:11px 12px;background:#fff;color:#1c2733;min-height:48px;
 }
@@ -296,7 +298,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121111";
+const PAGE_BUILD = "2026121208";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -485,10 +487,57 @@ function compressImage(file){
 
 /* ================= home: calendar ================= */
 let calYear = null, calMonth = null, selDate = null;
+let searchQ = "";
+function recSearchText(r){
+  return [r.title, titleOf(r), r.customerName, r.customerAddress, r.customerPhone,
+    r.companyName, r.companyContact, r.companyPhone, r.companyInfo,
+    r.propertyName, r.roomNumber, r.tenantName, r.tenantPhone,
+    r.staff, r.workArea, r.process, r.weather, r.status, r.memo,
+    r.paintMaker, r.paintProduct, r.paintColor, r.workDate, fmtDate(r.workDate)
+  ].join(" ").toLowerCase();
+}
+function searchCardHtml(r){
+  const sub = [r.workDate ? fmtDate(r.workDate) : "", r.customerName || r.companyName || "",
+    r.propertyName || "", r.customerAddress || ""].filter(Boolean).join("　");
+  return '<button class="card" data-open-rec="'+r.id+'"><span class="t">'+esc(titleOf(r))+
+    (sub ? '<span class="sub">'+esc(sub)+'</span>' : '')+'</span>' +
+    (r.status ? '<span class="stbadge '+statusClass(r.status)+'">'+esc(r.status)+'</span>' : '') + '</button>';
+}
 function renderHome(){
   window.scrollTo(0,0);
   const now = new Date();
   if(calYear===null){ calYear = now.getFullYear(); calMonth = now.getMonth(); selDate = todayStr(); }
+  app.innerHTML =
+    '<button class="big-add" id="addBtn">＋ 新しい現場を追加</button>' +
+    '<div class="searchbox"><input type="search" id="searchInput" placeholder="検索（お客様名・住所・施工名など）" value="'+esc(searchQ)+'"></div>' +
+    '<div id="homeBody"></div>';
+  document.getElementById("addBtn").onclick = ()=>renderForm(null);
+  const si = document.getElementById("searchInput");
+  si.addEventListener("input", ()=>{
+    searchQ = si.value;
+    drawHomeBody();
+  });
+  drawHomeBody();
+}
+function drawHomeBody(){
+  const body = document.getElementById("homeBody");
+  if(!body) return;
+  const q = searchQ.trim();
+  if(q){
+    const terms = q.toLowerCase().split(/[\s　]+/).filter(Boolean);
+    const hits = RECORDS.filter(r=>{
+      const t = recSearchText(r);
+      return terms.every(term=>t.includes(term));
+    }).sort((a,b)=> (a.workDate||"") < (b.workDate||"") ? 1 : -1);
+    body.innerHTML =
+      '<div class="day-head">「'+esc(q)+'」の検索結果（'+hits.length+'件）</div>' +
+      (hits.length ? hits.map(searchCardHtml).join("") :
+        '<p class="muted">見つかりませんでした。別の言葉で試してみてください。</p>');
+    body.querySelectorAll("[data-open-rec]").forEach(el=>{
+      el.onclick = ()=>renderDetail(Number(el.dataset.openRec));
+    });
+    return;
+  }
   const counts = {};
   RECORDS.forEach(r=>{ if(r.workDate) counts[r.workDate] = (counts[r.workDate]||0)+1; });
   const first = new Date(calYear, calMonth, 1);
@@ -508,8 +557,7 @@ function renderHome(){
   const dayRecs = RECORDS.filter(r=>r.workDate===selDate)
     .sort((a,b)=> (a.createdAt||"") < (b.createdAt||"") ? 1 : -1);
   const noDate = RECORDS.filter(r=>!r.workDate);
-  app.innerHTML =
-    '<button class="big-add" id="addBtn">＋ 新しい現場を追加</button>' +
+  body.innerHTML =
     '<div class="cal-head"><div class="ym">'+calYear+'年'+(calMonth+1)+'月</div>' +
     '<div class="cal-nav"><button class="btn small" id="prevM">◀ 前月</button>' +
     '<button class="btn small" id="todayBtn">今日へ</button>' +
@@ -518,14 +566,13 @@ function renderHome(){
     '<div class="day-head">'+esc(fmtDate(selDate))+' の記録（'+dayRecs.length+'件）</div>' +
     (dayRecs.length ? dayRecs.map(recCardHtml).join("") : '<p class="muted">この日の記録はまだありません。</p>') +
     (noDate.length ? '<div class="day-head">日付が未設定の記録</div>' + noDate.map(recCardHtml).join("") : "");
-  document.getElementById("addBtn").onclick = ()=>renderForm(null);
-  document.getElementById("prevM").onclick = ()=>{ calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderHome(); };
-  document.getElementById("nextM").onclick = ()=>{ calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderHome(); };
-  document.getElementById("todayBtn").onclick = ()=>{ const n=new Date(); calYear=n.getFullYear(); calMonth=n.getMonth(); selDate=todayStr(); renderHome(); };
-  app.querySelectorAll(".cal-day[data-date]").forEach(el=>{
-    el.onclick = ()=>{ selDate = el.dataset.date; renderHome(); };
+  document.getElementById("prevM").onclick = ()=>{ calMonth--; if(calMonth<0){calMonth=11;calYear--;} drawHomeBody(); };
+  document.getElementById("nextM").onclick = ()=>{ calMonth++; if(calMonth>11){calMonth=0;calYear++;} drawHomeBody(); };
+  document.getElementById("todayBtn").onclick = ()=>{ const n=new Date(); calYear=n.getFullYear(); calMonth=n.getMonth(); selDate=todayStr(); drawHomeBody(); };
+  body.querySelectorAll(".cal-day[data-date]").forEach(el=>{
+    el.onclick = ()=>{ selDate = el.dataset.date; drawHomeBody(); };
   });
-  app.querySelectorAll("[data-open-rec]").forEach(el=>{
+  body.querySelectorAll("[data-open-rec]").forEach(el=>{
     el.onclick = ()=>renderDetail(Number(el.dataset.openRec));
   });
 }
