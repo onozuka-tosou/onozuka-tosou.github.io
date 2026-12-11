@@ -91,6 +91,9 @@ h2.sec{font-size:19px;margin:20px 2px 8px}
 .stbadge.s1{background:#b8860b}.stbadge.s2{background:#2f9be8}.stbadge.s3{background:#e07b00}.stbadge.s4{background:#1e9e62}
 .day-head{font-size:17px;font-weight:800;margin:18px 2px 4px}
 .searchbox{margin:12px 0 2px}
+.searchmode{display:flex;gap:8px;margin:8px 0 2px}
+.searchmode button{flex:1;min-height:44px;border:1.5px solid #b9c6d4;border-radius:10px;background:#fff;font-size:15px;font-weight:700;color:#5a6b7d;cursor:pointer}
+.searchmode button.on{background:#16307a;border-color:#16307a;color:#fff}
 .card .sub{display:block;font-size:13.5px;font-weight:400;color:#5a6b7d;margin-top:3px;overflow-wrap:anywhere}
 
 /* ---------- forms ---------- */
@@ -298,7 +301,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121209";
+const PAGE_BUILD = "2026121210";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -488,6 +491,7 @@ function compressImage(file){
 /* ================= home: calendar ================= */
 let calYear = null, calMonth = null, selDate = null;
 let searchQ = "";
+let searchMode = "partial";
 function recSearchText(r){
   return [r.title, titleOf(r), r.customerName, r.customerAddress, r.customerPhone,
     r.companyName, r.companyContact, r.companyPhone, r.companyInfo,
@@ -510,6 +514,8 @@ function renderHome(){
   app.innerHTML =
     '<button class="big-add" id="addBtn">＋ 新しい現場を追加</button>' +
     '<div class="searchbox"><input type="search" id="searchInput" placeholder="検索（お客様名・住所・施工名など）" value="'+esc(searchQ)+'"></div>' +
+    '<div class="searchmode"><button type="button" id="modePartial" class="'+(searchMode==="partial"?"on":"")+'">部分一致で検索</button>' +
+    '<button type="button" id="modeExact" class="'+(searchMode==="exact"?"on":"")+'">完全一致で検索</button></div>' +
     '<div id="homeBody"></div>';
   document.getElementById("addBtn").onclick = ()=>renderForm(null);
   const si = document.getElementById("searchInput");
@@ -517,6 +523,14 @@ function renderHome(){
     searchQ = si.value;
     drawHomeBody();
   });
+  const setMode = m=>{
+    searchMode = m;
+    document.getElementById("modePartial").classList.toggle("on", m==="partial");
+    document.getElementById("modeExact").classList.toggle("on", m==="exact");
+    drawHomeBody();
+  };
+  document.getElementById("modePartial").onclick = ()=>setMode("partial");
+  document.getElementById("modeExact").onclick = ()=>setMode("exact");
   drawHomeBody();
 }
 function drawHomeBody(){
@@ -534,12 +548,19 @@ function drawHomeBody(){
     }).sort((a,b)=> (a.workDate||"") < (b.workDate||"") ? 1 : -1);
     const exact = hits.filter(r=>exactFields(r).some(v=>v && String(v).trim().toLowerCase() === ql));
     const partial = hits.filter(r=>exact.indexOf(r) < 0);
-    body.innerHTML =
-      '<div class="day-head">「'+esc(q)+'」の検索結果（'+hits.length+'件）</div>' +
-      (hits.length ?
-        (exact.length ? '<div class="day-head">完全一致（'+exact.length+'件）</div>' + exact.map(searchCardHtml).join("") : "") +
-        (partial.length ? (exact.length ? '<div class="day-head">部分一致（'+partial.length+'件）</div>' : "") + partial.map(searchCardHtml).join("") : "")
-        : '<p class="muted">見つかりませんでした。別の言葉で試してみてください。</p>');
+    if(searchMode === "exact"){
+      body.innerHTML =
+        '<div class="day-head">「'+esc(q)+'」の完全一致（'+exact.length+'件）</div>' +
+        (exact.length ? exact.map(searchCardHtml).join("") :
+          '<p class="muted">完全一致する記録はありません。「部分一致で検索」に切り替えてみてください。</p>');
+    }else{
+      body.innerHTML =
+        '<div class="day-head">「'+esc(q)+'」の検索結果（'+hits.length+'件）</div>' +
+        (hits.length ?
+          (exact.length ? '<div class="day-head">完全一致（'+exact.length+'件）</div>' + exact.map(searchCardHtml).join("") : "") +
+          (partial.length ? (exact.length ? '<div class="day-head">部分一致（'+partial.length+'件）</div>' : "") + partial.map(searchCardHtml).join("") : "")
+          : '<p class="muted">見つかりませんでした。別の言葉で試してみてください。</p>');
+    }
     body.querySelectorAll("[data-open-rec]").forEach(el=>{
       el.onclick = ()=>renderDetail(Number(el.dataset.openRec));
     });
