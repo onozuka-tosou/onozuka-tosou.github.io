@@ -159,6 +159,8 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 /* ---------- photos ---------- */
 .album-group{margin:10px 0}
 .album-group .ghead{font-size:14px;font-weight:700;color:#16307a;margin:8px 0 6px}
+.album-group button.ghead{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:none;padding:6px 2px;text-align:left;cursor:pointer;font-family:inherit}
+.album-group button.ghead .del{flex:none;font-size:13px;font-weight:700;color:#c62828;border:1.5px solid #e5b4b4;border-radius:8px;padding:4px 10px;background:#fff}
 .photogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .phcell{position:relative;border:none;background:none;padding:0;cursor:pointer;border-radius:10px;overflow:hidden}
 .phcell img{width:100%;aspect-ratio:1;object-fit:cover;background:#dfe7ef}
@@ -301,7 +303,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121213";
+const PAGE_BUILD = "2026121214";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -638,12 +640,31 @@ function renderAlbum(backFn){
     '<p class="muted">全記録の写真が記録ごとにまとまって表示されます。写真をタップすると情報を入力できます。</p>' +
     (albumGroupsHtml(p =>
       '<button type="button" class="phcell" data-album-photo="'+p.id+'"><img src="'+esc(photoUrl(p))+'" alt="" loading="lazy">' +
-      (p.stage ? '<span class="stage">'+esc(p.stage)+'</span>' : "") + '</button>') || '<p class="muted">アルバムにはまだ写真がありません。</p>') +
+      (p.stage ? '<span class="stage">'+esc(p.stage)+'</span>' : "") + '</button>',
+      (r, ps)=>'<button type="button" class="ghead" data-del-group="'+r.id+'"><span>'+
+        esc((r.workDate ? fmtDate(r.workDate)+" " : "") + titleOf(r))+'</span><span class="del">写真を削除</span></button>')
+      || '<p class="muted">アルバムにはまだ写真がありません。</p>') +
     dateDelHtml;
   document.getElementById("albumBack").onclick = ()=>{ if(backFn) backFn(); else renderHome(); };
   app.querySelectorAll("[data-album-photo]").forEach(b=>b.onclick = ()=>{
     const p = photoById(Number(b.dataset.albumPhoto));
     if(p) openPhotoSheet(p, {mode:"detail", recordId: p.recordId});
+  });
+  app.querySelectorAll("[data-del-group]").forEach(b=>b.onclick = async ()=>{
+    const recId = Number(b.dataset.delGroup);
+    const targets = PHOTOS.filter(p=>p.recordId === recId);
+    if(!targets.length) return;
+    const r = RECORDS.find(x=>x.id === recId);
+    const label = r ? ((r.workDate ? fmtDate(r.workDate)+" " : "") + titleOf(r)) : "";
+    if(!confirm("「"+label+"」の写真 "+targets.length+"枚をすべて削除しますか？")) return;
+    b.disabled = true;
+    for(const p of targets){
+      try{
+        await api("/photos2/"+p.id, {method:"DELETE"});
+        PHOTOS = PHOTOS.filter(x=>x.id !== p.id);
+      }catch(e){ /* keep going */ }
+    }
+    renderAlbum(backFn);
   });
   app.querySelectorAll("[data-del-date]").forEach(b=>b.onclick = async ()=>{
     const d = b.dataset.delDate;
@@ -967,14 +988,16 @@ async function setBaDirect(which, recordId, photoId){
   if(which==="before") body.beforePhotoId = photoId; else body.afterPhotoId = photoId;
   await api("/records2/"+rec.id, {method:"PUT", body});
 }
-function albumGroupsHtml(cellFn){
+function albumGroupsHtml(cellFn, headFn){
   const byRec = new Map();
   PHOTOS.forEach(p=>{ if(!byRec.has(p.recordId)) byRec.set(p.recordId, []); byRec.get(p.recordId).push(p); });
   const recs = RECORDS.slice().sort((a,b)=> (a.workDate||"") < (b.workDate||"") ? 1 : -1);
   let html = "";
   recs.forEach(r=>{
     const ps = byRec.get(r.id); if(!ps || !ps.length) return;
-    html += '<div class="album-group"><div class="ghead">'+esc((r.workDate ? fmtDate(r.workDate)+" " : "") + titleOf(r))+'</div><div class="photogrid">' +
+    const head = headFn ? headFn(r, ps)
+      : '<div class="ghead">'+esc((r.workDate ? fmtDate(r.workDate)+" " : "") + titleOf(r))+'</div>';
+    html += '<div class="album-group">'+head+'<div class="photogrid">' +
       ps.map(cellFn).join("") + '</div></div>';
   });
   return html;
