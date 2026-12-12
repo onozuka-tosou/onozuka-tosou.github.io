@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121225";
+const PAGE_BUILD = "2026121226";
 async function checkPageUpdate(){ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1579,7 +1579,7 @@ lastWinW = window.innerWidth;
 const pr = document.getElementById("printRoot");
 if(pr && !pr.classList.contains("hidden")) fitPaper(pr);
 });
-function openPreview(docHtml, docName){
+function openPreview(docHtml, docName, pdfBuilder){
 const pr = document.getElementById("printRoot");
 pr.innerHTML = '<div class="docwrap">' + docHtml + '</div>' +
 '<div class="previewbar"><button type="button" class="btn" id="pvClose">閉じる</button>' +
@@ -1607,6 +1607,22 @@ document.getElementById("pvPdf").onclick = async ()=>{
 const btn = document.getElementById("pvPdf");
 btn.disabled = true; btn.textContent = "PDF作成中…";
 try{
+  if(pdfBuilder){
+    const blob = await pdfBuilder();
+    const name = (docName || "書面") + ".pdf";
+    const file = new File([blob], name, {type:"application/pdf"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:name});
+    }else{
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    }
+    btn.disabled = false; btn.textContent = "PDFで共有";
+    return;
+  }
   const loadScript = src => new Promise((res, rej)=>{
     const sc = document.createElement("script");
     sc.src = src; sc.onload = res; sc.onerror = rej;
@@ -1710,6 +1726,185 @@ const pr = document.getElementById("printRoot");
 pr.classList.add("hidden"); pr.classList.remove("open"); pr.innerHTML = ""; pr.style.cssText = "";
 }
 
+/* ===== 現場記録表PDF：文字と写真を直接描く（html2canvas不使用） ===== */
+async function buildSheetPdfBlob(rec, includeAlbum){
+  const own = photosOfRecord(rec.id);
+  const bp = rec.beforePhotoId ? photoById(rec.beforePhotoId) : null;
+  const ap = rec.afterPhotoId ? photoById(rec.afterPhotoId) : null;
+  const loadImg = url => new Promise((res, rej)=>{
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = ()=>res(im);
+    im.onerror = rej;
+    im.src = url;
+  });
+  const imgCache = {};
+  const getImg = async p => {
+    if(!p) return null;
+    if(!(p.id in imgCache)) imgCache[p.id] = await loadImg(photoUrl(p));
+    return imgCache[p.id];
+  };
+  const PW = 1240, PH = 1754, M = 90, W = PW - 2*M;
+  const NAVY = "#16307a", LIGHT = "#e8eef7", INK = "#111111";
+  const pages = [];
+  let cv, ctx, y;
+  const newPage = ()=>{
+    cv = document.createElement("canvas");
+    cv.width = PW; cv.height = PH;
+    ctx = cv.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,PW,PH);
+    ctx.textBaseline = "top";
+    pages.push(cv);
+    y = 80;
+  };
+  const ensure = h => { if(y + h > PH - 80) newPage(); };
+  const font = (bold, size)=> (bold ? "800 " : "") + size + "px -apple-system, 'Hiragino Kaku Gothic ProN', sans-serif";
+  const wrap = (text, maxW)=>{
+    const lines = [];
+    String(text).split("\n").forEach(part=>{
+      let line = "";
+      for(const ch of part){
+        if(ctx.measureText(line + ch).width > maxW && line){ lines.push(line); line = ch; }
+        else line += ch;
+      }
+      lines.push(line);
+    });
+    return lines;
+  };
+  const drawRows = rows=>{
+    const kw = 270;
+    rows.forEach(r=>{
+      ctx.font = font(false, 30);
+      const lines = wrap(r[1], W - kw - 36);
+      const rh = Math.max(56, lines.length * 42 + 22);
+      ensure(rh);
+      ctx.fillStyle = LIGHT; ctx.fillRect(M, y, kw, rh);
+      ctx.strokeStyle = "#333333"; ctx.lineWidth = 2;
+      ctx.strokeRect(M, y, kw, rh);
+      ctx.strokeRect(M + kw, y, W - kw, rh);
+      ctx.fillStyle = NAVY; ctx.font = font(true, 29);
+      ctx.fillText(r[0], M + 18, y + 13);
+      ctx.fillStyle = INK; ctx.font = font(false, 30);
+      lines.forEach((ln, i)=> ctx.fillText(ln, M + kw + 18, y + 11 + i * 42));
+      y += rh;
+    });
+  };
+  const heading = text=>{
+    ensure(80);
+    ctx.fillStyle = NAVY; ctx.font = font(true, 34);
+    ctx.fillText(text, M, y);
+    y += 58;
+  };
+  const drawPhoto = (img, caption, x, yy, w)=>{
+    const h = Math.round(w * 0.75);
+    if(img){
+      const target = 4/3, iw = img.naturalWidth, ih = img.naturalHeight;
+      let sx=0, sy=0, sw=iw, sh=ih;
+      if(iw/ih > target){ sw = ih*target; sx = (iw-sw)/2; }
+      else { sh = iw/target; sy = (ih-sh)/2; }
+      ctx.drawImage(img, sx, sy, sw, sh, x, yy, w, h);
+    }else{
+      ctx.strokeStyle = "#999999"; ctx.lineWidth = 2;
+      ctx.strokeRect(x, yy, w, h);
+    }
+    let bottom = yy + h;
+    if(caption){
+      ctx.font = font(true, 29);
+      const lines = wrap(caption, w - 24);
+      const ch = lines.length * 40 + 18;
+      ctx.fillStyle = LIGHT; ctx.fillRect(x, bottom, w, ch);
+      ctx.fillStyle = NAVY;
+      lines.forEach((ln, i)=> ctx.fillText(ln, x + 12, bottom + 8 + i * 40));
+      bottom += ch;
+    }
+    return bottom;
+  };
+
+  newPage();
+  // navy band
+  ctx.fillStyle = NAVY;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(M, y, W, 150, 18); else ctx.rect(M, y, W, 150);
+  ctx.fill();
+  ctx.fillStyle = "#bcd7ff"; ctx.font = font(false, 26); ctx.textAlign = "center";
+  ctx.fillText("有 限 会 社", PW/2, y + 24);
+  ctx.fillStyle = "#ffffff"; ctx.font = font(true, 58);
+  ctx.fillText("小野塚塗装", PW/2, y + 62);
+  ctx.textAlign = "left";
+  y += 150 + 52;
+  ctx.fillStyle = INK; ctx.font = font(true, 52); ctx.textAlign = "center";
+  ctx.fillText("現 場 記 録 表", PW/2, y);
+  ctx.textAlign = "left";
+  y += 82;
+  ctx.fillStyle = NAVY; ctx.fillRect(M, y, W, 5); y += 26;
+  ctx.fillStyle = INK; ctx.font = font(false, 28); ctx.textAlign = "right";
+  ctx.fillText(fmtDate(todayStr()), M + W, y);
+  ctx.textAlign = "left";
+  y += 58;
+
+  const rows = [
+    ["施工名", titleOf(rec)], ["施工日", fmtDate(rec.workDate)],
+    ["依頼元", rec.source + (rec.buildingType ? "（" + rec.buildingType + "）" : "")],
+    ["会社名", rec.companyName], ["担当者（会社）", rec.companyContact],
+    ["物件名", rec.propertyName + (rec.roomNumber ? " " + rec.roomNumber : "")],
+    ["入居者名", rec.tenantName],
+    ["お客様名", rec.customerName], ["電話番号", rec.customerPhone], ["住所", rec.customerAddress],
+    ["担当者", rec.staff], ["施工箇所", rec.workArea], ["工程", rec.process], ["天候", rec.weather],
+    ["工事の状態", rec.status], ["着工日", fmtDate(rec.startDate)], ["完工予定日", fmtDate(rec.plannedEndDate)]
+  ].filter(r=>r[1]);
+  drawRows(rows);
+
+  const paintRows = [["メーカー", rec.paintMaker], ["商品名", rec.paintProduct], ["色", rec.paintColor],
+                     ["希釈率", rec.paintDilution], ["使用量", rec.paintAmount]].filter(r=>r[1]);
+  if(paintRows.length){ y += 34; heading("使用塗料"); drawRows(paintRows); }
+  if(rec.memo){
+    y += 34; heading("メモ");
+    ctx.fillStyle = INK; ctx.font = font(false, 30);
+    wrap(rec.memo, W).forEach(ln=>{ ensure(46); ctx.fillText(ln, M, y); y += 44; });
+  }
+
+  const half = Math.floor((W - 28) / 2);
+  const photoH = Math.round(half * 0.75);
+  if(bp || ap){
+    y += 34; heading("ビフォーアフター");
+    ensure(photoH + 120);
+    const bImg = await getImg(bp), aImg = await getImg(ap);
+    const bCap = "施工前" + (bp && bp.comment ? "：" + bp.comment : (bp ? "" : "（なし）"));
+    const aCap = "施工後" + (ap && ap.comment ? "：" + ap.comment : (ap ? "" : "（なし）"));
+    const b1 = drawPhoto(bImg, bCap, M, y, half);
+    const b2 = drawPhoto(aImg, aCap, M + half + 28, y, half);
+    y = Math.max(b1, b2);
+  }
+  if(includeAlbum && own.length){
+    y += 34; heading("写真（" + own.length + "枚）");
+    for(let i = 0; i < own.length; i += 2){
+      ensure(photoH + 120);
+      const pair = own.slice(i, i + 2);
+      let bottom = y;
+      for(let j = 0; j < pair.length; j++){
+        const p = pair[j];
+        const cap = (p.stage || "") + (p.comment ? (p.stage ? "：" : "") + p.comment : "");
+        const img = await getImg(p);
+        bottom = Math.max(bottom, drawPhoto(img, cap, M + j * (half + 28), y, half));
+      }
+      y = bottom + 30;
+    }
+  }
+
+  const loadScript = src => new Promise((res, rej)=>{
+    const sc = document.createElement("script");
+    sc.src = src; sc.onload = res; sc.onerror = rej;
+    document.head.appendChild(sc);
+  });
+  if(!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  const pdf = new window.jspdf.jsPDF({unit:"mm", format:"a4"});
+  pages.forEach((p, i)=>{
+    if(i) pdf.addPage();
+    pdf.addImage(p.toDataURL("image/jpeg", 0.88), "JPEG", 0, 0, 210, 297);
+  });
+  return pdf.output("blob");
+}
+
 /* ================= record sheet （現場記録表） ================= */
 function openRecordSheet(rec, includeAlbum){
 if(includeAlbum === undefined) includeAlbum = true;
@@ -1760,7 +1955,7 @@ app.innerHTML = '<button class="btn small" id="rsBack">◀ 記録に戻る</butt
 document.getElementById("rsBack").onclick = ()=>renderDetail(rec.id);
 document.getElementById("rsAlbumOn").onclick = ()=>openRecordSheet(rec, true);
 document.getElementById("rsAlbumOff").onclick = ()=>openRecordSheet(rec, false);
-document.getElementById("rsPreview").onclick = ()=>openPreview(doc, "現場記録表_" + titleOf(rec));
+document.getElementById("rsPreview").onclick = ()=>openPreview(doc, "現場記録表_" + titleOf(rec), ()=>buildSheetPdfBlob(rec, includeAlbum));
 }
 
 /* ================= estimates / invoices ================= */
