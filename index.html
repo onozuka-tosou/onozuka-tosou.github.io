@@ -303,7 +303,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121214";
+const PAGE_BUILD = "2026121215";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1303,7 +1303,10 @@ function renderDetail(id){
     '<p class="muted">全記録の写真が記録ごとにまとまって表示されます（共有アルバム）。写真をタップすると情報を入力できます。</p>' +
     (albumGroupsHtml(p =>
       '<button type="button" class="phcell" data-album-photo="'+p.id+'"><img src="'+esc(photoUrl(p))+'" alt="" loading="lazy">' +
-      (p.stage ? '<span class="stage">'+esc(p.stage)+'</span>' : "") + '</button>') || '<p class="muted">アルバムにはまだ写真がありません。</p>') +
+      (p.stage ? '<span class="stage">'+esc(p.stage)+'</span>' : "") + '</button>',
+      (r, ps)=>'<button type="button" class="ghead" data-del-group="'+r.id+'"><span>'+
+        esc((r.workDate ? fmtDate(r.workDate)+" " : "") + titleOf(r))+'</span><span class="del">写真を削除</span></button>')
+      || '<p class="muted">アルバムにはまだ写真がありません。</p>') +
     '</div>';
   html += secBox("アルバム", "全" + PHOTOS.length + "枚（この記録 " + own.length + "枚）", false, albumBody, "albumSec");
   // ビフォーアフター (independent section next to album)
@@ -1349,6 +1352,26 @@ function renderDetail(id){
   app.querySelectorAll("[data-album-photo]").forEach(b=>b.onclick = ()=>{
     const p = photoById(Number(b.dataset.albumPhoto));
     if(p) openPhotoSheet(p, {mode:"detail", recordId: rec.id});
+  });
+  app.querySelectorAll("[data-del-group]").forEach(b=>b.onclick = async ()=>{
+    const recId2 = Number(b.dataset.delGroup);
+    const targets = PHOTOS.filter(p=>p.recordId === recId2);
+    if(!targets.length) return;
+    const r2 = RECORDS.find(x=>x.id === recId2);
+    const label = r2 ? ((r2.workDate ? fmtDate(r2.workDate)+" " : "") + titleOf(r2)) : "";
+    if(!confirm("「"+label+"」の写真 "+targets.length+"枚をすべて削除しますか？")) return;
+    b.disabled = true;
+    for(const p of targets){
+      try{
+        await api("/photos2/"+p.id, {method:"DELETE"});
+        PHOTOS = PHOTOS.filter(x=>x.id !== p.id);
+      }catch(e){ /* keep going */ }
+    }
+    renderDetail(rec.id);
+    const sec = document.getElementById("albumSec");
+    if(sec){ const body = sec.querySelector(".sec-body"); body.style.display=""; sec.querySelector(".arr").textContent="▲";
+      const list = document.getElementById("albumList"); if(list) list.style.display="";
+      const btn = document.getElementById("albumShow"); if(btn) btn.textContent = "アルバムを閉じる"; }
   });
   wireBaSlots("detail", rec.id);
   document.getElementById("sheetBtn").onclick = ()=>openRecordSheet(rec);
