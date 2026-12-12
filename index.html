@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121224";
+const PAGE_BUILD = "2026121225";
 async function checkPageUpdate(){ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -538,6 +538,7 @@ function renderHome(){
     '<div class="searchmode" id="searchModeBar" style="display:'+(searchQ.trim()?"flex":"none")+'"><button type="button" id="modePartial" class="'+(searchMode==="partial"?"on":"")+'">部分一致で検索</button>' +
     '<button type="button" id="modeExact" class="'+(searchMode==="exact"?"on":"")+'">完全一致で検索</button></div>' +
     '<div style="text-align:right;margin-top:8px"><button type="button" class="btn small" id="trashBtn">ゴミ箱</button></div>' +
+    '<div style="text-align:right;color:#9aa7bd;font-size:11px;margin-top:2px">版 ' + PAGE_BUILD + '</div>' +
     '<div id="homeBody"></div>';
   document.getElementById("trashBtn").onclick = ()=>renderTrash(()=>renderHome());
   api("/trash").then(t=>{
