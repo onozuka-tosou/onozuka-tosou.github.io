@@ -311,7 +311,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121219";
+const PAGE_BUILD = "2026121220";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1556,10 +1556,11 @@ window.addEventListener("resize", ()=>{
 const pr = document.getElementById("printRoot");
 if(pr && !pr.classList.contains("hidden")) fitPaper(pr);
 });
-function openPreview(docHtml){
+function openPreview(docHtml, docName){
 const pr = document.getElementById("printRoot");
 pr.innerHTML = '<div class="docwrap">' + docHtml + '</div>' +
 '<div class="previewbar"><button type="button" class="btn" id="pvClose">閉じる</button>' +
+'<button type="button" class="btn" id="pvPdf">PDFで共有</button>' +
 '<button type="button" class="btn primary" id="pvPrint">印刷する</button></div>';
 pr.classList.remove("hidden");
 fitPaper(pr);
@@ -1567,9 +1568,10 @@ pr.style.cssText = "position:fixed;inset:0;overflow:auto;z-index:90;background:#
 window.scrollTo(0,0);
 document.getElementById("pvClose").onclick = closePreview;
 document.getElementById("pvPrint").onclick = async ()=>{
+const imgs = Array.from(pr.querySelectorAll("img"));
+if(imgs.every(img=>img.complete)){ window.print(); return; }
 const btn = document.getElementById("pvPrint");
 btn.disabled = true; btn.textContent = "準備しています…";
-const imgs = Array.from(pr.querySelectorAll("img"));
 await Promise.race([
   Promise.all(imgs.map(img=> img.complete ? Promise.resolve()
     : new Promise(res=>{ img.onload = res; img.onerror = res; }))),
@@ -1577,6 +1579,68 @@ await Promise.race([
 ]);
 btn.disabled = false; btn.textContent = "印刷する";
 window.print();
+};
+document.getElementById("pvPdf").onclick = async ()=>{
+const btn = document.getElementById("pvPdf");
+btn.disabled = true; btn.textContent = "PDF作成中…";
+try{
+  const loadScript = src => new Promise((res, rej)=>{
+    const sc = document.createElement("script");
+    sc.src = src; sc.onload = res; sc.onerror = rej;
+    document.head.appendChild(sc);
+  });
+  if(!window.html2canvas) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+  if(!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  const src = pr.querySelector(".a4");
+  const clone = src.cloneNode(true);
+  clone.style.transform = "none";
+  clone.style.width = "794px";
+  clone.style.maxWidth = "none";
+  clone.style.minHeight = "0";
+  clone.style.margin = "0";
+  clone.style.boxShadow = "none";
+  const holder = document.createElement("div");
+  holder.style.cssText = "position:absolute;left:-9999px;top:0;background:#fff";
+  holder.appendChild(clone);
+  document.body.appendChild(holder);
+  const imgs = Array.from(clone.querySelectorAll("img"));
+  await Promise.race([
+    Promise.all(imgs.map(img=> new Promise(res=>{
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = ()=>{ img.src = im.src; res(); };
+      im.onerror = res;
+      im.src = img.src;
+    }))),
+    new Promise(res=>setTimeout(res, 8000))
+  ]);
+  const canvas = await window.html2canvas(clone, {scale:2, useCORS:true, backgroundColor:"#ffffff"});
+  holder.remove();
+  const pdf = new window.jspdf.jsPDF({unit:"mm", format:"a4"});
+  const pageW = 210, pageH = 297;
+  const imgH = canvas.height * pageW / canvas.width;
+  let pos = 0, first = true;
+  while(pos < imgH){
+    if(!first) pdf.addPage();
+    pdf.addImage(canvas, "JPEG", 0, -pos, pageW, imgH);
+    pos += pageH; first = false;
+  }
+  const blob = pdf.output("blob");
+  const name = (docName || "書面") + ".pdf";
+  const file = new File([blob], name, {type:"application/pdf"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    await navigator.share({files:[file], title:name});
+  }else{
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  }
+}catch(e){
+  if(e && e.name !== "AbortError") alert("PDFを作れませんでした。「印刷する」をお試しください。");
+}
+btn.disabled = false; btn.textContent = "PDFで共有";
 };
 }
 function closePreview(){
@@ -1634,7 +1698,7 @@ app.innerHTML = '<button class="btn small" id="rsBack">◀ 記録に戻る</butt
 document.getElementById("rsBack").onclick = ()=>renderDetail(rec.id);
 document.getElementById("rsAlbumOn").onclick = ()=>openRecordSheet(rec, true);
 document.getElementById("rsAlbumOff").onclick = ()=>openRecordSheet(rec, false);
-document.getElementById("rsPreview").onclick = ()=>openPreview(doc);
+document.getElementById("rsPreview").onclick = ()=>openPreview(doc, "現場記録表_" + titleOf(rec));
 }
 
 /* ================= estimates / invoices ================= */
@@ -1739,7 +1803,7 @@ catch(e){ const er = body.querySelector("#pinChangeErr"); er.textContent = e.mes
 };
 body.querySelectorAll("[data-doc-view]").forEach(b=>b.onclick = ()=>{
 const d = docs.find(x=>x.id===Number(b.dataset.docView));
-if(d) openPreview(buildDocHtml(d, kind));
+if(d) openPreview(buildDocHtml(d, kind), (kind === "inv" ? "請求書_" : "見積書_") + (d.addresseeName || titleOf(rec)));
 });
 body.querySelectorAll("[data-doc-edit]").forEach(b=>b.onclick = ()=>{
 const d = docs.find(x=>x.id===Number(b.dataset.docEdit));
