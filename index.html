@@ -30,8 +30,8 @@ img{display:block;max-width:100%}
   position:sticky;top:0;z-index:30;
 }
 .app-header .mark{flex:0 0 auto}
-.app-header .ttl small{display:block;font-size:21px;font-weight:800;letter-spacing:.12em;color:#ffffff;line-height:1.25}
-.app-header .ttl .name{font-size:21px;font-weight:800;line-height:1.25;letter-spacing:.12em}
+.app-header .ttl small{display:block;font-size:13px;letter-spacing:.35em;color:#bcd7ff;line-height:1.2}
+.app-header .ttl .name{font-size:30px;font-weight:800;line-height:1.15;letter-spacing:.06em}
 .app-header .badge{
   margin-left:auto;background:#2f9be8;color:#fff;font-weight:700;font-size:15px;
   padding:6px 14px;border-radius:999px;white-space:nowrap;
@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121235";
+const PAGE_BUILD = "2026121236";
 async function checkPageUpdate(){ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1876,7 +1876,7 @@ async function buildSheetPdfBlob(rec, includeAlbum, docTitle){
   if(ctx.roundRect) ctx.roundRect(M, y, W, 150, 18); else ctx.rect(M, y, W, 150);
   ctx.fill();
   // signboard logo: same house-and-brush mark as the company homepage
-  ctx.font = font(true, 46);
+  ctx.font = font(true, 62);
   const nameW = ctx.measureText("小野塚塗装").width;
   const iconW = 92, iconH = 108, gap = 28;
   const groupW = iconW + gap + nameW;
@@ -1904,9 +1904,10 @@ async function buildSheetPdfBlob(rec, includeAlbum, docTitle){
   ctx.fillStyle = NAVY;
   ctx.beginPath(); ctx.arc(gx + 24*u, gy + 49.5*u, 1.7*u, 0, Math.PI*2); ctx.fill();
   ctx.textAlign = "left";
-  ctx.fillStyle = "#ffffff"; ctx.font = font(true, 46);
-  ctx.fillText("有限会社", gx + iconW + gap, y + 26);
-  ctx.fillText("小野塚塗装", gx + iconW + gap, y + 84);
+  ctx.fillStyle = "#bcd7ff"; ctx.font = font(false, 30);
+  ctx.fillText("有 限 会 社", gx + iconW + gap, y + 28);
+  ctx.fillStyle = "#ffffff"; ctx.font = font(true, 62);
+  ctx.fillText("小野塚塗装", gx + iconW + gap, y + 66);
   y += 150 + 52;
   ctx.fillStyle = INK; ctx.font = font(true, 52); ctx.textAlign = "center";
   ctx.fillText("現 場 記 録 表", PW/2, y);
@@ -2004,8 +2005,8 @@ const rows = [
 let doc = '<div class="a4 sheet">' +
 '<div style="background:#16307a;color:#fff;border-radius:10px;border-bottom:4px solid #2f9be8;padding:12px 14px;display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact">' +
 '<svg width="46" height="54" viewBox="0 0 48 56"><polygon points="6,14 24,4 24,30 6,30" fill="#1447c8"/><polygon points="24,4 42,14 42,30 24,30" fill="#0d2f9e"/><polygon points="6,30 14,21 24,30" fill="#7cc4f0"/><polygon points="24,30 34,21 42,30" fill="#a8d8f8"/><polygon points="18,30 24,23 30,30" fill="#4aa3e8"/><path d="M16 32 H32 L27.5 41 H20.5 Z" fill="#ffffff"/><rect x="21" y="41" width="6" height="12" rx="3" fill="#ffffff"/><circle cx="24" cy="49.5" r="1.7" fill="#16307a"/></svg>' +
-'<div><div style="font-size:21px;font-weight:800;letter-spacing:.12em;color:#ffffff;line-height:1.25">有限会社</div>' +
-'<div style="font-size:21px;font-weight:800;line-height:1.25;letter-spacing:.12em">小野塚塗装</div></div></div>' +
+'<div><div style="font-size:13px;letter-spacing:.35em;color:#bcd7ff;line-height:1.2">有限会社</div>' +
+'<div style="font-size:30px;font-weight:800;line-height:1.15;letter-spacing:.06em">小野塚塗装</div></div></div>' +
 '<div class="docttl" style="letter-spacing:.3em;text-indent:.3em;text-align:center">現場記録表</div>' +
 '<div class="docdate" style="text-align:right;margin-bottom:3mm">'+esc(fmtDate(todayStr()))+'</div>' +
 '<table>' + rows.map(r=>'<tr><th style="width:26%;text-align:left">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join("") + '</table>';
