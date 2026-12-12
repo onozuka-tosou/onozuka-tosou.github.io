@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121229";
+const PAGE_BUILD = "2026121230";
 async function checkPageUpdate(){ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1713,6 +1713,7 @@ try{
   const canvas = await window.html2canvas(clone, {scale:2, useCORS:true, backgroundColor:"#ffffff"});
   holder.remove();
   const pdf = new window.jspdf.jsPDF({unit:"mm", format:"a4"});
+  if(docName) pdf.setProperties({title: docName});
   const pageW = 210, pageH = 297;
   const imgH = canvas.height * pageW / canvas.width;
   let pos = 0, first = true;
@@ -1745,7 +1746,7 @@ pr.classList.add("hidden"); pr.classList.remove("open"); pr.innerHTML = ""; pr.s
 }
 
 /* ===== 現場記録表PDF：文字と写真を直接描く（html2canvas不使用） ===== */
-async function buildSheetPdfBlob(rec, includeAlbum){
+async function buildSheetPdfBlob(rec, includeAlbum, docTitle){
   const own = photosOfRecord(rec.id);
   const bp = rec.beforePhotoId ? photoById(rec.beforePhotoId) : null;
   const ap = rec.afterPhotoId ? photoById(rec.afterPhotoId) : null;
@@ -1918,6 +1919,7 @@ async function buildSheetPdfBlob(rec, includeAlbum){
   });
   if(!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
   const pdf = new window.jspdf.jsPDF({unit:"mm", format:"a4"});
+  if(docTitle) pdf.setProperties({title: docTitle});
   pages.forEach((p, i)=>{
     if(i) pdf.addPage();
     pdf.addImage(p.toDataURL("image/jpeg", 0.88), "JPEG", 0, 0, 210, 297);
@@ -1976,7 +1978,7 @@ app.innerHTML = '<button class="btn small" id="rsBack">◀ 記録に戻る</butt
 document.getElementById("rsBack").onclick = ()=>renderDetail(rec.id);
 document.getElementById("rsAlbumOn").onclick = ()=>openRecordSheet(rec, true);
 document.getElementById("rsAlbumOff").onclick = ()=>openRecordSheet(rec, false);
-document.getElementById("rsPreview").onclick = ()=>openPreview(doc, "現場記録表_" + titleOf(rec), ()=>buildSheetPdfBlob(rec, includeAlbum));
+document.getElementById("rsPreview").onclick = ()=>openPreview(doc, "現場記録表_" + titleOf(rec), ()=>buildSheetPdfBlob(rec, includeAlbum, "現場記録表_" + titleOf(rec)));
 }
 
 /* ================= estimates / invoices ================= */
