@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121232";
+const PAGE_BUILD = "2026121233";
 async function checkPageUpdate(){ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -684,6 +684,7 @@ async function renderTrash(backFn){
     return trashRowHtml(label, sub, "records2", r.id, "");
   }).join("") : '<p class="muted">ありません。</p>';
   html += '<h2 class="sec">写真（'+t.photos.length+'枚）</h2>';
+  if(t.photos.length) html += '<button type="button" class="btn small danger" id="trashPhotosAll" style="margin-bottom:10px">写真を全部完全に削除</button>';
   html += t.photos.length ? t.photos.map(ph=>{
     const r = RECORDS.find(x=>x.id === ph.recordId);
     return trashRowHtml(r ? titleOf(r) : "（記録なし）", delDate(ph), "photos2", ph.id, photoUrl(ph));
@@ -711,6 +712,20 @@ async function renderTrash(backFn){
     });
   };
   wireTrash(body);
+  const allBtn = document.getElementById("trashPhotosAll");
+  if(allBtn) allBtn.onclick = async ()=>{
+    if(!confirm("ゴミ箱の写真" + t.photos.length + "枚を全部完全に削除しますか？（元に戻せなくなります）")) return;
+    allBtn.disabled = true;
+    let done = 0;
+    try{
+      for(const ph of t.photos){
+        allBtn.textContent = "削除しています…（" + done + "/" + t.photos.length + "）";
+        await api("/photos2/" + ph.id + "/permanent", {method:"DELETE"});
+        done++;
+      }
+      await reloadAll(); renderTrash(backFn);
+    }catch(e){ showErr(e.message); await reloadAll(); renderTrash(backFn); }
+  };
   const docsEl = document.getElementById("trashDocs");
   const loadDocs = async ()=>{
     try{
