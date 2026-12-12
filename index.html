@@ -98,6 +98,9 @@ h2.sec{font-size:19px;margin:20px 2px 8px}
 .trashrow img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
 .trashrow .tt{flex:1;min-width:0;font-size:14px;font-weight:700;color:#16307a}
 .trashrow .tt .sub{display:block;font-size:12px;font-weight:400;color:#5a6b7d;margin-top:2px}
+.undobar{position:fixed;left:12px;right:12px;bottom:16px;z-index:60;background:#16307a;color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:15px}
+.undobar span{flex:1}
+.undobar button{flex:none;background:#fff;color:#16307a;border:none;border-radius:8px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
 .card .sub{display:block;font-size:13.5px;font-weight:400;color:#5a6b7d;margin-top:3px;overflow-wrap:anywhere}
 
 /* ---------- forms ---------- */
@@ -307,7 +310,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121216";
+const PAGE_BUILD = "2026121217";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -522,7 +525,14 @@ function renderHome(){
     '<div class="searchbox"><input type="search" id="searchInput" placeholder="検索（お客様名・住所・施工名など）" value="'+esc(searchQ)+'"></div>' +
     '<div class="searchmode" id="searchModeBar" style="display:'+(searchQ.trim()?"flex":"none")+'"><button type="button" id="modePartial" class="'+(searchMode==="partial"?"on":"")+'">部分一致で検索</button>' +
     '<button type="button" id="modeExact" class="'+(searchMode==="exact"?"on":"")+'">完全一致で検索</button></div>' +
+    '<div style="text-align:right;margin-top:8px"><button type="button" class="btn small" id="trashBtn">ゴミ箱</button></div>' +
     '<div id="homeBody"></div>';
+  document.getElementById("trashBtn").onclick = ()=>renderTrash(()=>renderHome());
+  api("/trash").then(t=>{
+    const n = t.records.length + t.photos.length + t.estimateCount + t.invoiceCount;
+    const b = document.getElementById("trashBtn");
+    if(b && n) b.textContent = "ゴミ箱（"+n+"件）";
+  }).catch(()=>{});
   document.getElementById("addBtn").onclick = ()=>renderForm(null);
   const si = document.getElementById("searchInput");
   si.addEventListener("input", ()=>{
@@ -620,37 +630,112 @@ function drawHomeBody(){
     el.onclick = ()=>renderDetail(Number(el.dataset.openRec));
   });
 }
-async function loadTrashInto(el, rerender){
-  if(!el) return;
-  let rows = [];
-  try{ const r = await api("/photos2/trash"); rows = r.photos || []; }
-  catch(e){ el.innerHTML = '<p class="muted">読み込めませんでした。</p>'; return; }
-  if(!rows.length){ el.innerHTML = '<p class="muted">削除した写真はありません。</p>'; return; }
-  el.innerHTML = rows.map(p=>{
-    const r = RECORDS.find(x=>x.id === p.recordId);
-    const label = r ? titleOf(r) : "（記録なし）";
-    const del = p.deletedAt ? fmtDate(String(p.deletedAt).slice(0,10)) : "";
-    return '<div class="trashrow"><img src="'+esc(photoUrl(p))+'" alt="" loading="lazy">' +
-      '<span class="tt">'+esc(label)+'<span class="sub">'+esc(del)+'に削除</span></span>' +
-      '<button type="button" class="btn small" data-restore-photo="'+p.id+'">元に戻す</button>' +
-      '<button type="button" class="btn small danger" data-perm-photo="'+p.id+'">完全に削除</button></div>';
-  }).join("");
-  el.querySelectorAll("[data-restore-photo]").forEach(b=>b.onclick = async ()=>{
-    b.disabled = true;
-    try{ await api("/photos2/"+b.dataset.restorePhoto+"/restore", {method:"POST", body:{}}); await reloadAll(); rerender(); }
-    catch(e){ showErr(e.message); b.disabled = false; }
-  });
-  el.querySelectorAll("[data-perm-photo]").forEach(b=>b.onclick = async ()=>{
-    if(!confirm("この写真を完全に削除しますか？（元に戻せなくなります）")) return;
-    b.disabled = true;
-    try{ await api("/photos2/"+b.dataset.permPhoto+"/permanent", {method:"DELETE"}); loadTrashInto(el, rerender); }
-    catch(e){ showErr(e.message); b.disabled = false; }
-  });
+function showUndoToast(msg, undoFn){
+  const old = document.querySelector(".undobar");
+  if(old) old.remove();
+  const bar = document.createElement("div");
+  bar.className = "undobar";
+  bar.innerHTML = '<span>'+esc(msg)+'</span><button type="button">元に戻す</button>';
+  document.body.appendChild(bar);
+  const timer = setTimeout(()=>bar.remove(), 8000);
+  bar.querySelector("button").onclick = async ()=>{
+    clearTimeout(timer);
+    bar.remove();
+    try{ await undoFn(); }catch(e){ showErr(e.message); }
+  };
 }
-function trashSectionHtml(id){
-  return '<h2 class="sec">最近削除した写真</h2>' +
-    '<p class="muted">削除した写真は30日間ここに残り、「元に戻す」で戻せます。30日を過ぎると自動的に消えます。</p>' +
-    '<div id="'+id+'"><p class="muted">読み込み中…</p></div>';
+function trashRowHtml(label, sub, kind, id, thumbUrl){
+  return '<div class="trashrow">' +
+    (thumbUrl ? '<img src="'+esc(thumbUrl)+'" alt="" loading="lazy">' : '') +
+    '<span class="tt">'+esc(label)+'<span class="sub">'+esc(sub)+'</span></span>' +
+    '<button type="button" class="btn small" data-trash-restore="'+kind+':'+id+'">元に戻す</button>' +
+    '<button type="button" class="btn small danger" data-trash-perm="'+kind+':'+id+'">完全に削除</button></div>';
+}
+async function renderTrash(backFn){
+  window.scrollTo(0,0);
+  app.innerHTML =
+    '<button type="button" class="btn small" id="trashBack">◀ 戻る</button>' +
+    '<h2 class="sec">ゴミ箱</h2>' +
+    '<p class="muted">削除した記録・写真・見積書・請求書は30日間ここに残り、「元に戻す」で戻せます。30日を過ぎると自動的に消えます。</p>' +
+    '<div id="trashBody"><p class="muted">読み込み中…</p></div>';
+  document.getElementById("trashBack").onclick = ()=>{ if(backFn) backFn(); else renderHome(); };
+  const body = document.getElementById("trashBody");
+  let t;
+  try{ t = await api("/trash"); }
+  catch(e){ body.innerHTML = '<p class="muted">読み込めませんでした。</p>'; return; }
+  const delDate = x => x.deletedAt ? fmtDate(String(x.deletedAt).slice(0,10))+"に削除" : "";
+  let html = '<h2 class="sec">記録（'+t.records.length+'件）</h2>';
+  html += t.records.length ? t.records.map(r=>{
+    const label = r.title || r.customerName || r.companyName || "（無題）";
+    const sub = (r.workDate ? fmtDate(r.workDate)+"　" : "") + delDate(r) +
+      (r.photoCount ? "　写真"+r.photoCount+"枚も一緒に戻ります" : "");
+    return trashRowHtml(label, sub, "records2", r.id, "");
+  }).join("") : '<p class="muted">ありません。</p>';
+  html += '<h2 class="sec">写真（'+t.photos.length+'枚）</h2>';
+  html += t.photos.length ? t.photos.map(ph=>{
+    const r = RECORDS.find(x=>x.id === ph.recordId);
+    return trashRowHtml(r ? titleOf(r) : "（記録なし）", delDate(ph), "photos2", ph.id, photoUrl(ph));
+  }).join("") : '<p class="muted">ありません。</p>';
+  html += '<h2 class="sec">見積書・請求書（'+(t.estimateCount + t.invoiceCount)+'件）</h2>' +
+    '<div id="trashDocs"></div>';
+  body.innerHTML = html;
+  const wireTrash = (scope)=>{
+    scope.querySelectorAll("[data-trash-restore]").forEach(b=>b.onclick = async ()=>{
+      const parts = b.dataset.trashRestore.split(":");
+      b.disabled = true;
+      try{
+        await api("/"+parts[0]+"/"+parts[1]+"/restore", {method:"POST", body:{}});
+        await reloadAll(); renderTrash(backFn);
+      }catch(e){ showErr(e.message); b.disabled = false; }
+    });
+    scope.querySelectorAll("[data-trash-perm]").forEach(b=>b.onclick = async ()=>{
+      if(!confirm("完全に削除しますか？（元に戻せなくなります）")) return;
+      const parts = b.dataset.trashPerm.split(":");
+      b.disabled = true;
+      try{
+        await api("/"+parts[0]+"/"+parts[1]+"/permanent", {method:"DELETE"});
+        await reloadAll(); renderTrash(backFn);
+      }catch(e){ showErr(e.message); b.disabled = false; }
+    });
+  };
+  wireTrash(body);
+  const docsEl = document.getElementById("trashDocs");
+  const loadDocs = async ()=>{
+    try{
+      const est = await api("/estimates2/trash");
+      const inv = await api("/invoices2/trash");
+      const rows = (est.estimates||[]).map(d=>({d, kind:"estimates2", label:"見積書"}))
+        .concat((inv.invoices||[]).map(d=>({d, kind:"invoices2", label:"請求書"})));
+      docsEl.innerHTML = rows.length ? rows.map(({d, kind, label})=>{
+        const name = [d.addresseeName, d.title].filter(Boolean).join("　");
+        return trashRowHtml(label + (name ? "　"+name : ""), delDate(d), kind, d.id, "");
+      }).join("") : '<p class="muted">ありません。</p>';
+      wireTrash(docsEl);
+    }catch(e){
+      if(e.status === 401){ pinSession = ""; showDocPin(); }
+      else docsEl.innerHTML = '<p class="muted">読み込めませんでした。</p>';
+    }
+  };
+  const showDocPin = ()=>{
+    docsEl.innerHTML =
+      '<p class="muted">見積書・請求書は暗証番号で開きます。</p>' +
+      '<div class="inwrap"><input type="password" inputmode="numeric" id="trashPin" placeholder="暗証番号（数字4〜8桁）"></div>' +
+      '<button type="button" class="btn primary block" id="trashPinBtn" style="margin-top:8px">暗証番号で開く</button>' +
+      '<p class="err hidden" id="trashPinErr"></p>';
+    document.getElementById("trashPinBtn").onclick = async ()=>{
+      const pin = document.getElementById("trashPin").value.trim();
+      try{
+        const r = await api("/gpin/verify", {method:"POST", body:{pin}});
+        if(r.ok){ pinSession = pin; loadDocs(); }
+        else{
+          const er = document.getElementById("trashPinErr");
+          er.textContent = r.set ? "暗証番号が違います" : "暗証番号が未設定です";
+          er.classList.remove("hidden");
+        }
+      }catch(e){ showErr(e.message); }
+    };
+  };
+  if(pinSession) loadDocs(); else showDocPin();
 }
 function photoRegDate(p){
   if(!p.createdAt) return "";
@@ -681,8 +766,8 @@ function renderAlbum(backFn){
         esc((r.workDate ? fmtDate(r.workDate)+" " : "") + titleOf(r))+'</span><span class="del">写真を削除</span></button>')
       || '<p class="muted">アルバムにはまだ写真がありません。</p>') +
     dateDelHtml +
-    trashSectionHtml("trashList");
-  loadTrashInto(document.getElementById("trashList"), ()=>renderAlbum(backFn));
+    '<button type="button" class="btn block" id="albumTrashBtn" style="margin-top:14px">ゴミ箱を見る</button>';
+  document.getElementById("albumTrashBtn").onclick = ()=>renderTrash(()=>renderAlbum(backFn));
   document.getElementById("albumBack").onclick = ()=>{ if(backFn) backFn(); else renderHome(); };
   app.querySelectorAll("[data-album-photo]").forEach(b=>b.onclick = ()=>{
     const p = photoById(Number(b.dataset.albumPhoto));
@@ -694,7 +779,7 @@ function renderAlbum(backFn){
     if(!targets.length) return;
     const r = RECORDS.find(x=>x.id === recId);
     const label = r ? ((r.workDate ? fmtDate(r.workDate)+" " : "") + titleOf(r)) : "";
-    if(!confirm("「"+label+"」の写真 "+targets.length+"枚をすべて削除しますか？")) return;
+    if(!confirm("「"+label+"」の写真 "+targets.length+"枚をすべて削除しますか？（30日間ゴミ箱から戻せます）")) return;
     b.disabled = true;
     for(const p of targets){
       try{
@@ -703,12 +788,18 @@ function renderAlbum(backFn){
       }catch(e){ /* keep going */ }
     }
     renderAlbum(backFn);
+    showUndoToast("写真"+targets.length+"枚を削除しました", async ()=>{
+      for(const p of targets){
+        try{ await api("/photos2/"+p.id+"/restore", {method:"POST", body:{}}); }catch(e){}
+      }
+      await reloadAll(); renderAlbum(backFn);
+    });
   });
   app.querySelectorAll("[data-del-date]").forEach(b=>b.onclick = async ()=>{
     const d = b.dataset.delDate;
     const targets = PHOTOS.filter(p=>photoRegDate(p) === d);
     if(!targets.length) return;
-    if(!confirm((d ? fmtDate(d) : "日付不明")+"に登録した写真 "+targets.length+"枚をすべて削除しますか？")) return;
+    if(!confirm((d ? fmtDate(d) : "日付不明")+"に登録した写真 "+targets.length+"枚をすべて削除しますか？（30日間ゴミ箱から戻せます）")) return;
     b.disabled = true;
     let done = 0;
     for(const p of targets){
@@ -720,6 +811,12 @@ function renderAlbum(backFn){
       b.textContent = "削除しています… "+done+"/"+targets.length;
     }
     renderAlbum(backFn);
+    showUndoToast("写真"+targets.length+"枚を削除しました", async ()=>{
+      for(const p of targets){
+        try{ await api("/photos2/"+p.id+"/restore", {method:"POST", body:{}}); }catch(e){}
+      }
+      await reloadAll(); renderAlbum(backFn);
+    });
   });
 }
 function recCardHtml(r){
@@ -1170,12 +1267,18 @@ function openPhotoSheet(photo, ctx){
       const pb = sheet.querySelector("#psBefore"); if(pb) pb.onclick = baBtn("before");
       const pa = sheet.querySelector("#psAfter"); if(pa) pa.onclick = baBtn("after");
       sheet.querySelector("#psDel").onclick = async ()=>{
-        if(!confirm("この写真を削除しますか？")) return;
+        if(!confirm("この写真を削除しますか？（30日間ゴミ箱から戻せます）")) return;
         try{
           await api("/photos2/"+photo.id, {method:"DELETE"});
           await reloadAll(); closeSheet();
           if(ctx.mode==="form"){ collectForm(); drawForm(!ctx.recordId, ctx.recordId); }
           else renderDetail(ctx.recordId || photo.recordId);
+          showUndoToast("写真を削除しました", async ()=>{
+            await api("/photos2/"+photo.id+"/restore", {method:"POST", body:{}});
+            await reloadAll();
+            if(ctx.mode==="form"){ collectForm(); drawForm(!ctx.recordId, ctx.recordId); }
+            else renderDetail(ctx.recordId || photo.recordId);
+          });
         }catch(e){ showErr(e.message); }
       };
     });
@@ -1345,7 +1448,7 @@ function renderDetail(id){
       (r, ps)=>'<button type="button" class="ghead" data-del-group="'+r.id+'"><span>'+
         esc((r.workDate ? fmtDate(r.workDate)+" " : "") + titleOf(r))+'</span><span class="del">写真を削除</span></button>')
       || '<p class="muted">アルバムにはまだ写真がありません。</p>') +
-    trashSectionHtml("trashListDetail") +
+    '<button type="button" class="btn block" id="detailTrashBtn" style="margin-top:10px">ゴミ箱を見る</button>' +
     '</div>';
   html += secBox("アルバム", "全" + PHOTOS.length + "枚（この記録 " + own.length + "枚）", false, albumBody, "albumSec");
   // ビフォーアフター (independent section next to album)
@@ -1363,8 +1466,15 @@ function renderDetail(id){
   document.getElementById("backBtn").onclick = ()=>{ if(rec.workDate){ selDate = rec.workDate; const d=new Date(rec.workDate+"T00:00:00"); calYear=d.getFullYear(); calMonth=d.getMonth(); } renderHome(); };
   document.getElementById("editBtn").onclick = ()=>renderForm(rec);
   document.getElementById("delBtn").onclick = async ()=>{
-    if(!confirm("この記録を削除しますか？（写真・見積書・請求書も一緒に削除されます）")) return;
-    try{ await api("/records2/"+rec.id, {method:"DELETE"}); await reloadAll(); renderHome(); }
+    if(!confirm("この記録を削除しますか？（写真・見積書・請求書も一緒にゴミ箱に入り、30日間戻せます）")) return;
+    try{
+      await api("/records2/"+rec.id, {method:"DELETE"});
+      await reloadAll(); renderHome();
+      showUndoToast("記録を削除しました", async ()=>{
+        await api("/records2/"+rec.id+"/restore", {method:"POST", body:{}});
+        await reloadAll(); renderHome();
+      });
+    }
     catch(e){ showErr(e.message); }
   };
   const pe = document.getElementById("paintEditBtn");
@@ -1398,7 +1508,7 @@ function renderDetail(id){
     if(!targets.length) return;
     const r2 = RECORDS.find(x=>x.id === recId2);
     const label = r2 ? ((r2.workDate ? fmtDate(r2.workDate)+" " : "") + titleOf(r2)) : "";
-    if(!confirm("「"+label+"」の写真 "+targets.length+"枚をすべて削除しますか？")) return;
+    if(!confirm("「"+label+"」の写真 "+targets.length+"枚をすべて削除しますか？（30日間ゴミ箱から戻せます）")) return;
     b.disabled = true;
     for(const p of targets){
       try{
@@ -1407,18 +1517,19 @@ function renderDetail(id){
       }catch(e){ /* keep going */ }
     }
     renderDetail(rec.id);
+    showUndoToast("写真"+targets.length+"枚を削除しました", async ()=>{
+      for(const p of targets){
+        try{ await api("/photos2/"+p.id+"/restore", {method:"POST", body:{}}); }catch(e){}
+      }
+      await reloadAll(); renderDetail(rec.id);
+    });
     const sec = document.getElementById("albumSec");
     if(sec){ const body = sec.querySelector(".sec-body"); body.style.display=""; sec.querySelector(".arr").textContent="▲";
       const list = document.getElementById("albumList"); if(list) list.style.display="";
       const btn = document.getElementById("albumShow"); if(btn) btn.textContent = "アルバムを閉じる"; }
   });
-  loadTrashInto(document.getElementById("trashListDetail"), ()=>{
-    renderDetail(rec.id);
-    const sec = document.getElementById("albumSec");
-    if(sec){ const body = sec.querySelector(".sec-body"); body.style.display=""; sec.querySelector(".arr").textContent="▲";
-      const list = document.getElementById("albumList"); if(list) list.style.display="";
-      const btn = document.getElementById("albumShow"); if(btn) btn.textContent = "アルバムを閉じる"; }
-  });
+  const dtb = document.getElementById("detailTrashBtn");
+  if(dtb) dtb.onclick = ()=>renderTrash(()=>renderDetail(rec.id));
   wireBaSlots("detail", rec.id);
   document.getElementById("sheetBtn").onclick = ()=>openRecordSheet(rec);
   wireDocHead("est", rec);
@@ -1617,8 +1728,16 @@ const d = docs.find(x=>x.id===Number(b.dataset.docEdit));
 if(d) renderDocForm(kind, rec, d);
 });
 body.querySelectorAll("[data-doc-del]").forEach(b=>b.onclick = async ()=>{
-if(!confirm(label + "を削除しますか？")) return;
-try{ await docApi("/" + coll + "/" + b.dataset.docDel, {method:"DELETE"}); fillDocSection(kind, rec, body);}
+if(!confirm(label + "を削除しますか？（30日間ゴミ箱から戻せます）")) return;
+try{
+const docId = b.dataset.docDel;
+await docApi("/" + coll + "/" + docId, {method:"DELETE"});
+fillDocSection(kind, rec, body);
+showUndoToast(label + "を削除しました", async ()=>{
+await docApi("/" + coll + "/" + docId + "/restore", {method:"POST", body:{}});
+fillDocSection(kind, rec, body);
+});
+}
 catch(e){ alert(e.message);}
 });
 }catch(e){
