@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121230";
+const PAGE_BUILD = "2026121231";
 async function checkPageUpdate(){ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1845,11 +1845,30 @@ async function buildSheetPdfBlob(rec, includeAlbum, docTitle){
   ctx.beginPath();
   if(ctx.roundRect) ctx.roundRect(M, y, W, 150, 18); else ctx.rect(M, y, W, 150);
   ctx.fill();
-  ctx.fillStyle = "#bcd7ff"; ctx.font = font(false, 26); ctx.textAlign = "center";
-  ctx.fillText("有 限 会 社", PW/2, y + 24);
-  ctx.fillStyle = "#ffffff"; ctx.font = font(true, 58);
-  ctx.fillText("小野塚塗装", PW/2, y + 62);
+  // signboard: house mark + 有限会社 / 小野塚塗装, same as the sheet
+  ctx.font = font(true, 62);
+  const nameW = ctx.measureText("小野塚塗装").width;
+  const iconS = 96, gap = 26;
+  const groupW = iconS + gap + nameW;
+  const gx = (PW - groupW) / 2, gy = y + (150 - iconS) / 2;
+  const u = iconS / 48;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.strokeStyle = "#7cc4f0"; ctx.lineWidth = 4 * u;
+  ctx.beginPath();
+  ctx.moveTo(gx + 6*u, gy + 26*u); ctx.lineTo(gx + 24*u, gy + 8*u); ctx.lineTo(gx + 42*u, gy + 26*u);
+  ctx.stroke();
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3.4 * u;
+  ctx.beginPath();
+  ctx.moveTo(gx + 12*u, gy + 24*u); ctx.lineTo(gx + 12*u, gy + 40*u);
+  ctx.lineTo(gx + 36*u, gy + 40*u); ctx.lineTo(gx + 36*u, gy + 24*u);
+  ctx.stroke();
+  ctx.fillStyle = "#7cc4f0";
+  ctx.fillRect(gx + 20.5*u, gy + 29*u, 7*u, 11*u);
   ctx.textAlign = "left";
+  ctx.fillStyle = "#bcd7ff"; ctx.font = font(false, 30);
+  ctx.fillText("有 限 会 社", gx + iconS + gap, y + 28);
+  ctx.fillStyle = "#ffffff"; ctx.font = font(true, 62);
+  ctx.fillText("小野塚塗装", gx + iconS + gap, y + 66);
   y += 150 + 52;
   ctx.fillStyle = INK; ctx.font = font(true, 52); ctx.textAlign = "center";
   ctx.fillText("現 場 記 録 表", PW/2, y);
