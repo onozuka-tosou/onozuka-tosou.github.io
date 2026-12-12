@@ -282,13 +282,14 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 
 @media print{
   body{background:#fff}
-  body *{visibility:hidden}
-  #printRoot,#printRoot *{visibility:visible}
-  #printRoot{position:absolute;left:0;top:0;width:100%}
-  #printRoot .a4{box-shadow:none;margin:0;max-width:none;width:100%;min-height:auto;padding:10mm 8mm}
+  body>*:not(#printRoot){display:none !important}
+  #printRoot{position:static !important;inset:auto !important;overflow:visible !important;background:#fff !important;width:100%}
+  #printRoot .docwrap{background:#fff !important;padding:0 !important;overflow:visible !important;min-height:0 !important}
+  #printRoot .a4{box-shadow:none;margin:0;max-width:none;width:100%;min-height:auto;padding:6mm 4mm}
   #printRoot .a4.docpaper{min-width:0}
-  #printRoot .fitbox{width:auto !important;height:auto !important}
+  #printRoot .fitbox{width:auto !important;height:auto !important;overflow:visible !important}
   #printRoot .a4{transform:none !important}
+  #printRoot figure{break-inside:avoid}
   .previewbar{display:none !important}
   @page{size:A4;margin:8mm}
 }
@@ -310,7 +311,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121218";
+const PAGE_BUILD = "2026121219";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1565,7 +1566,18 @@ fitPaper(pr);
 pr.style.cssText = "position:fixed;inset:0;overflow:auto;z-index:90;background:#8b98a8";
 window.scrollTo(0,0);
 document.getElementById("pvClose").onclick = closePreview;
-document.getElementById("pvPrint").onclick = ()=>window.print();
+document.getElementById("pvPrint").onclick = async ()=>{
+const btn = document.getElementById("pvPrint");
+btn.disabled = true; btn.textContent = "準備しています…";
+const imgs = Array.from(pr.querySelectorAll("img"));
+await Promise.race([
+  Promise.all(imgs.map(img=> img.complete ? Promise.resolve()
+    : new Promise(res=>{ img.onload = res; img.onerror = res; }))),
+  new Promise(res=>setTimeout(res, 8000))
+]);
+btn.disabled = false; btn.textContent = "印刷する";
+window.print();
+};
 }
 function closePreview(){
 const pr = document.getElementById("printRoot");
