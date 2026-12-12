@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121227";
+const PAGE_BUILD = "2026121228";
 async function checkPageUpdate(){ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1845,9 +1845,10 @@ async function buildSheetPdfBlob(rec, includeAlbum){
   const rows = [
     ["施工名", titleOf(rec)], ["施工日", fmtDate(rec.workDate)],
     ["依頼元", rec.source + (rec.buildingType ? "（" + rec.buildingType + "）" : "")],
-    ["会社名", rec.companyName], ["担当者（会社）", rec.companyContact],
+    ["会社名", rec.companyName], ["担当者（会社）", rec.companyContact], ["電話番号（会社）", rec.companyPhone],
+    ["企業情報", rec.companyInfo],
     ["物件名", rec.propertyName + (rec.roomNumber ? " " + rec.roomNumber : "")],
-    ["入居者名", rec.tenantName],
+    ["入居者名", rec.tenantName], ["入居者の電話番号", rec.tenantPhone], ["入居者の備考", rec.tenantNotes],
     ["お客様名", rec.customerName], ["電話番号", rec.customerPhone], ["住所", rec.customerAddress],
     ["担当者", rec.staff], ["施工箇所", rec.workArea], ["工程", rec.process], ["天候", rec.weather],
     ["工事の状態", rec.status], ["着工日", fmtDate(rec.startDate)], ["完工予定日", fmtDate(rec.plannedEndDate)]
@@ -1916,8 +1917,9 @@ const ap = rec.afterPhotoId? photoById(rec.afterPhotoId): null;
 const rows = [
 ["施工名", titleOf(rec)], ["施工日", fmtDate(rec.workDate)],
 ["依頼元", rec.source + (rec.buildingType? "（" + rec.buildingType + "）": "")],
-["会社名", rec.companyName], ["担当者（会社）", rec.companyContact], ["物件名", rec.propertyName + (rec.roomNumber? " " + rec.roomNumber: "")],
-["入居者名", rec.tenantName],
+["会社名", rec.companyName], ["担当者（会社）", rec.companyContact], ["電話番号（会社）", rec.companyPhone],
+["企業情報", rec.companyInfo], ["物件名", rec.propertyName + (rec.roomNumber? " " + rec.roomNumber: "")],
+["入居者名", rec.tenantName], ["入居者の電話番号", rec.tenantPhone], ["入居者の備考", rec.tenantNotes],
 ["お客様名", rec.customerName], ["電話番号", rec.customerPhone], ["住所", rec.customerAddress],
 ["担当者", rec.staff], ["施工箇所", rec.workArea], ["工程", rec.process], ["天候", rec.weather],
 ["工事の状態", rec.status], ["着工日", fmtDate(rec.startDate)], ["完工予定日", fmtDate(rec.plannedEndDate)],
