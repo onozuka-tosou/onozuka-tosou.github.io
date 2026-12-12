@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121228";
+const PAGE_BUILD = "2026121229";
 async function checkPageUpdate(){ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1591,6 +1591,24 @@ fitPaper(pr);
 window.scrollTo(0,0);
 document.getElementById("pvClose").onclick = closePreview;
 document.getElementById("pvPrint").onclick = async ()=>{
+if(pdfBuilder){
+  // iOS home-screen apps often ignore window.print(): open the PDF
+  // instead, where the share/print sheet (AirPrint) is available.
+  const btn = document.getElementById("pvPrint");
+  btn.disabled = true; btn.textContent = "準備しています…";
+  try{
+    const blob = await pdfBuilder();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+  }catch(e){
+    alert("印刷用のPDFを作れませんでした。「PDFで共有」をお試しください。");
+  }
+  btn.disabled = false; btn.textContent = "印刷する";
+  return;
+}
 const imgs = Array.from(pr.querySelectorAll("img"));
 if(imgs.every(img=>img.complete)){ window.print(); return; }
 const btn = document.getElementById("pvPrint");
