@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121221";
+const PAGE_BUILD = "2026121222";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1615,6 +1615,19 @@ try{
   clone.style.minHeight = "0";
   clone.style.margin = "0";
   clone.style.boxShadow = "none";
+  // html2canvas handles grid/aspect-ratio poorly: lay photos out with
+  // explicit flex + fixed image heights so before/after and captions render.
+  clone.querySelectorAll(".ba-pair, .phlist").forEach(g=>{
+    g.style.display = "flex"; g.style.flexWrap = "wrap"; g.style.gap = "12px";
+  });
+  clone.querySelectorAll("figure").forEach(f=>{
+    f.style.width = "calc(50% - 6px)"; f.style.margin = "0";
+  });
+  clone.querySelectorAll("figure img").forEach(img=>{
+    img.style.display = "block"; img.style.width = "100%";
+    img.style.height = "270px"; img.style.objectFit = "cover";
+  });
+  clone.querySelectorAll("figcaption").forEach(c=>{ c.style.display = "block"; });
   const holder = document.createElement("div");
   holder.style.cssText = "position:absolute;left:-9999px;top:0;background:#fff";
   holder.appendChild(clone);
@@ -1624,11 +1637,16 @@ try{
     Promise.all(imgs.map(img=> new Promise(res=>{
       const im = new Image();
       im.crossOrigin = "anonymous";
-      im.onload = ()=>{ img.src = im.src; res(); };
+      im.onload = async ()=>{
+        img.crossOrigin = "anonymous";
+        img.src = im.src;
+        try{ await img.decode(); }catch(e){}
+        res();
+      };
       im.onerror = res;
       im.src = img.src;
     }))),
-    new Promise(res=>setTimeout(res, 8000))
+    new Promise(res=>setTimeout(res, 10000))
   ]);
   const canvas = await window.html2canvas(clone, {scale:2, useCORS:true, backgroundColor:"#ffffff"});
   holder.remove();
