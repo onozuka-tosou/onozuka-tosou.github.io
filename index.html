@@ -94,6 +94,10 @@ h2.sec{font-size:19px;margin:20px 2px 8px}
 .searchmode{display:flex;gap:8px;margin:8px 0 2px}
 .searchmode button{flex:1;min-height:44px;border:1.5px solid #b9c6d4;border-radius:10px;background:#fff;font-size:15px;font-weight:700;color:#5a6b7d;cursor:pointer}
 .searchmode button.on{background:#16307a;border-color:#16307a;color:#fff}
+.trashrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d7e0ea;border-radius:12px;padding:8px 10px;margin:8px 0}
+.trashrow img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
+.trashrow .tt{flex:1;min-width:0;font-size:14px;font-weight:700;color:#16307a}
+.trashrow .tt .sub{display:block;font-size:12px;font-weight:400;color:#5a6b7d;margin-top:2px}
 .card .sub{display:block;font-size:13.5px;font-weight:400;color:#5a6b7d;margin-top:3px;overflow-wrap:anywhere}
 
 /* ---------- forms ---------- */
@@ -303,7 +307,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121215";
+const PAGE_BUILD = "2026121216";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -616,6 +620,38 @@ function drawHomeBody(){
     el.onclick = ()=>renderDetail(Number(el.dataset.openRec));
   });
 }
+async function loadTrashInto(el, rerender){
+  if(!el) return;
+  let rows = [];
+  try{ const r = await api("/photos2/trash"); rows = r.photos || []; }
+  catch(e){ el.innerHTML = '<p class="muted">読み込めませんでした。</p>'; return; }
+  if(!rows.length){ el.innerHTML = '<p class="muted">削除した写真はありません。</p>'; return; }
+  el.innerHTML = rows.map(p=>{
+    const r = RECORDS.find(x=>x.id === p.recordId);
+    const label = r ? titleOf(r) : "（記録なし）";
+    const del = p.deletedAt ? fmtDate(String(p.deletedAt).slice(0,10)) : "";
+    return '<div class="trashrow"><img src="'+esc(photoUrl(p))+'" alt="" loading="lazy">' +
+      '<span class="tt">'+esc(label)+'<span class="sub">'+esc(del)+'に削除</span></span>' +
+      '<button type="button" class="btn small" data-restore-photo="'+p.id+'">元に戻す</button>' +
+      '<button type="button" class="btn small danger" data-perm-photo="'+p.id+'">完全に削除</button></div>';
+  }).join("");
+  el.querySelectorAll("[data-restore-photo]").forEach(b=>b.onclick = async ()=>{
+    b.disabled = true;
+    try{ await api("/photos2/"+b.dataset.restorePhoto+"/restore", {method:"POST", body:{}}); await reloadAll(); rerender(); }
+    catch(e){ showErr(e.message); b.disabled = false; }
+  });
+  el.querySelectorAll("[data-perm-photo]").forEach(b=>b.onclick = async ()=>{
+    if(!confirm("この写真を完全に削除しますか？（元に戻せなくなります）")) return;
+    b.disabled = true;
+    try{ await api("/photos2/"+b.dataset.permPhoto+"/permanent", {method:"DELETE"}); loadTrashInto(el, rerender); }
+    catch(e){ showErr(e.message); b.disabled = false; }
+  });
+}
+function trashSectionHtml(id){
+  return '<h2 class="sec">最近削除した写真</h2>' +
+    '<p class="muted">削除した写真は30日間ここに残り、「元に戻す」で戻せます。30日を過ぎると自動的に消えます。</p>' +
+    '<div id="'+id+'"><p class="muted">読み込み中…</p></div>';
+}
 function photoRegDate(p){
   if(!p.createdAt) return "";
   const d = new Date(p.createdAt);
@@ -644,7 +680,9 @@ function renderAlbum(backFn){
       (r, ps)=>'<button type="button" class="ghead" data-del-group="'+r.id+'"><span>'+
         esc((r.workDate ? fmtDate(r.workDate)+" " : "") + titleOf(r))+'</span><span class="del">写真を削除</span></button>')
       || '<p class="muted">アルバムにはまだ写真がありません。</p>') +
-    dateDelHtml;
+    dateDelHtml +
+    trashSectionHtml("trashList");
+  loadTrashInto(document.getElementById("trashList"), ()=>renderAlbum(backFn));
   document.getElementById("albumBack").onclick = ()=>{ if(backFn) backFn(); else renderHome(); };
   app.querySelectorAll("[data-album-photo]").forEach(b=>b.onclick = ()=>{
     const p = photoById(Number(b.dataset.albumPhoto));
@@ -1307,6 +1345,7 @@ function renderDetail(id){
       (r, ps)=>'<button type="button" class="ghead" data-del-group="'+r.id+'"><span>'+
         esc((r.workDate ? fmtDate(r.workDate)+" " : "") + titleOf(r))+'</span><span class="del">写真を削除</span></button>')
       || '<p class="muted">アルバムにはまだ写真がありません。</p>') +
+    trashSectionHtml("trashListDetail") +
     '</div>';
   html += secBox("アルバム", "全" + PHOTOS.length + "枚（この記録 " + own.length + "枚）", false, albumBody, "albumSec");
   // ビフォーアフター (independent section next to album)
@@ -1367,6 +1406,13 @@ function renderDetail(id){
         PHOTOS = PHOTOS.filter(x=>x.id !== p.id);
       }catch(e){ /* keep going */ }
     }
+    renderDetail(rec.id);
+    const sec = document.getElementById("albumSec");
+    if(sec){ const body = sec.querySelector(".sec-body"); body.style.display=""; sec.querySelector(".arr").textContent="▲";
+      const list = document.getElementById("albumList"); if(list) list.style.display="";
+      const btn = document.getElementById("albumShow"); if(btn) btn.textContent = "アルバムを閉じる"; }
+  });
+  loadTrashInto(document.getElementById("trashListDetail"), ()=>{
     renderDetail(rec.id);
     const sec = document.getElementById("albumSec");
     if(sec){ const body = sec.querySelector(".sec-body"); body.style.display=""; sec.querySelector(".arr").textContent="▲";
