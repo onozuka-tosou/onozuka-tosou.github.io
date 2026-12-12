@@ -275,9 +275,14 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .a4.sheet figcaption{font-size:13px;margin-top:4px;line-height:1.5}
 .a4.sheet figcaption b{color:#16307a}
 .previewbar{
-  position:sticky;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid #ccc;
-  padding:10px;display:flex;gap:8px;justify-content:center;z-index:5;
+  position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid #ccc;
+  padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:95;
 }
+#printRoot.open{
+  position:fixed;inset:0;height:100dvh;overflow-y:auto;z-index:90;background:#8b98a8;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
+#printRoot.open .docwrap{padding-bottom:96px}
 .previewbar .btn{min-width:130px}
 
 @media print{
@@ -311,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121220";
+const PAGE_BUILD = "2026121221";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1546,13 +1551,24 @@ paper.style.transform = "";
 box.style.width = ""; box.style.height = "";
 const w = paper.offsetWidth, h = paper.offsetHeight;
 const avail = box.parentElement.clientWidth - 20;
-const k = Math.min(1, avail / w);
+const k = Math.round(Math.min(1, avail / w) * 1000) / 1000;
+if(paper.dataset.fitK === String(k) && paper.dataset.fitH === String(h)){
+  paper.style.transformOrigin = "top left";
+  paper.style.transform = "scale(" + k + ")";
+  box.style.width = (w * k) + "px";
+  box.style.height = (h * k) + "px";
+  return;
+}
+paper.dataset.fitK = String(k); paper.dataset.fitH = String(h);
 paper.style.transformOrigin = "top left";
 paper.style.transform = "scale(" + k + ")";
 box.style.width = (w * k) + "px";
 box.style.height = (h * k) + "px";
 }
+let lastWinW = window.innerWidth;
 window.addEventListener("resize", ()=>{
+if(window.innerWidth === lastWinW) return; // ignore URL-bar height changes
+lastWinW = window.innerWidth;
 const pr = document.getElementById("printRoot");
 if(pr && !pr.classList.contains("hidden")) fitPaper(pr);
 });
@@ -1563,8 +1579,8 @@ pr.innerHTML = '<div class="docwrap">' + docHtml + '</div>' +
 '<button type="button" class="btn" id="pvPdf">PDFで共有</button>' +
 '<button type="button" class="btn primary" id="pvPrint">印刷する</button></div>';
 pr.classList.remove("hidden");
+pr.classList.add("open");
 fitPaper(pr);
-pr.style.cssText = "position:fixed;inset:0;overflow:auto;z-index:90;background:#8b98a8";
 window.scrollTo(0,0);
 document.getElementById("pvClose").onclick = closePreview;
 document.getElementById("pvPrint").onclick = async ()=>{
@@ -1645,7 +1661,7 @@ btn.disabled = false; btn.textContent = "PDFで共有";
 }
 function closePreview(){
 const pr = document.getElementById("printRoot");
-pr.classList.add("hidden"); pr.innerHTML = ""; pr.style.cssText = "";
+pr.classList.add("hidden"); pr.classList.remove("open"); pr.innerHTML = ""; pr.style.cssText = "";
 }
 
 /* ================= record sheet （現場記録表） ================= */
