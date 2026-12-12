@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121222";
+const PAGE_BUILD = "2026121223";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1621,13 +1621,21 @@ try{
     g.style.display = "flex"; g.style.flexWrap = "wrap"; g.style.gap = "12px";
   });
   clone.querySelectorAll("figure").forEach(f=>{
+    f.style.display = "block";
     f.style.width = "calc(50% - 6px)"; f.style.margin = "0";
+    f.style.overflow = "visible";
   });
   clone.querySelectorAll("figure img").forEach(img=>{
     img.style.display = "block"; img.style.width = "100%";
     img.style.height = "270px"; img.style.objectFit = "cover";
   });
-  clone.querySelectorAll("figcaption").forEach(c=>{ c.style.display = "block"; });
+  clone.querySelectorAll("figcaption").forEach(c=>{
+    c.style.display = "block"; c.style.position = "static";
+    c.style.height = "auto"; c.style.minHeight = "22px";
+    c.style.padding = "5px 2px"; c.style.fontSize = "15px";
+    c.style.color = "#111"; c.style.background = "#fff";
+    c.style.lineHeight = "1.5";
+  });
   const holder = document.createElement("div");
   holder.style.cssText = "position:absolute;left:-9999px;top:0;background:#fff";
   holder.appendChild(clone);
