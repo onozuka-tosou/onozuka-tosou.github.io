@@ -310,7 +310,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121217";
+const PAGE_BUILD = "2026121218";
 (async()=>{ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1573,7 +1573,8 @@ pr.classList.add("hidden"); pr.innerHTML = ""; pr.style.cssText = "";
 }
 
 /* ================= record sheet （現場記録表） ================= */
-function openRecordSheet(rec){
+function openRecordSheet(rec, includeAlbum){
+if(includeAlbum === undefined) includeAlbum = true;
 window.scrollTo(0,0);
 const own = photosOfRecord(rec.id);
 const bp = rec.beforePhotoId? photoById(rec.beforePhotoId): null;
@@ -1604,7 +1605,7 @@ doc += '<h4>ビフォーアフター</h4><div class="ba-pair">' +
 '<figure>'+(ap? '<img src="'+esc(photoUrl(ap))+'"><figcaption><b>施工後</b>'+(ap.comment? "：" + esc(ap.comment): "")+'</figcaption>': '<div style="border:1px solid #999;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#777">施工後（なし）</div>')+'</figure>' +
 '</div>';
 }
-if(own.length){
+if(includeAlbum && own.length){
 doc += '<h4>写真（' + own.length + '枚）</h4><div class="phlist">' + own.map(p =>
 '<figure><img src="'+esc(photoUrl(p))+'"><figcaption>' +
 (p.stage? '<b>'+esc(p.stage)+'</b>': "") + (p.comment? (p.stage? "：": "") + esc(p.comment): "") +
@@ -1613,9 +1614,14 @@ doc += '<h4>写真（' + own.length + '枚）</h4><div class="phlist">' + own.ma
 doc += '</div>';
 app.innerHTML = '<button class="btn small" id="rsBack">◀ 記録に戻る</button>' +
 '<h2 class="sec">現場記録表</h2>' +
+'<div class="searchmode" style="margin:0 0 10px">' +
+'<button type="button" id="rsAlbumOn" class="'+(includeAlbum?"on":"")+'">アルバムの写真を載せる</button>' +
+'<button type="button" id="rsAlbumOff" class="'+(!includeAlbum?"on":"")+'">載せない</button></div>' +
 '<button class="btn primary block" id="rsPreview">印刷プレビュー</button>' +
 '<div class="docwrap" style="margin-top:10px;border-radius:12px">' + doc + '</div>';
 document.getElementById("rsBack").onclick = ()=>renderDetail(rec.id);
+document.getElementById("rsAlbumOn").onclick = ()=>openRecordSheet(rec, true);
+document.getElementById("rsAlbumOff").onclick = ()=>openRecordSheet(rec, false);
 document.getElementById("rsPreview").onclick = ()=>openPreview(doc);
 }
 
