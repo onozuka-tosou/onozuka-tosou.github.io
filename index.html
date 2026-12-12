@@ -316,7 +316,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121226";
+const PAGE_BUILD = "2026121227";
 async function checkPageUpdate(){ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
@@ -1866,8 +1866,8 @@ async function buildSheetPdfBlob(rec, includeAlbum){
   const half = Math.floor((W - 28) / 2);
   const photoH = Math.round(half * 0.75);
   if(bp || ap){
+    ensure(photoH + 220);
     y += 34; heading("ビフォーアフター");
-    ensure(photoH + 120);
     const bImg = await getImg(bp), aImg = await getImg(ap);
     const bCap = "施工前" + (bp && bp.comment ? "：" + bp.comment : (bp ? "" : "（なし）"));
     const aCap = "施工後" + (ap && ap.comment ? "：" + ap.comment : (ap ? "" : "（なし）"));
@@ -1876,6 +1876,7 @@ async function buildSheetPdfBlob(rec, includeAlbum){
     y = Math.max(b1, b2);
   }
   if(includeAlbum && own.length){
+    ensure(photoH + 220);
     y += 34; heading("写真（" + own.length + "枚）");
     for(let i = 0; i < own.length; i += 2){
       ensure(photoH + 120);
