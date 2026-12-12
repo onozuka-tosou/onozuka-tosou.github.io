@@ -316,15 +316,21 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 "use strict";
 
 /* ===== 自動更新チェック：古い画面が残っていたら新しい画面に切り替える ===== */
-const PAGE_BUILD = "2026121223";
-(async()=>{ try{
+const PAGE_BUILD = "2026121224";
+async function checkPageUpdate(){ try{
   const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"});
   if(!r.ok) return;
   const t = (await r.text()).trim();
   if(t && t !== PAGE_BUILD && !location.search.includes("v=" + t)){
     location.replace(location.pathname + "?v=" + t);
   }
-}catch(e){} })();
+}catch(e){} }
+checkPageUpdate();
+// Home-screen apps often resume without reloading: re-check on foreground.
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState === "visible") checkPageUpdate();
+});
+window.addEventListener("pageshow", e=>{ if(e.persisted) checkPageUpdate(); });
 
 /* ================= API / state ================= */
 const API = (window.GENBA_API_URL || "https://onozuka-genba.y-sayama2525.workers.dev/onozuka-genba-2026").replace(/\/+$/,"");
@@ -1615,25 +1621,38 @@ try{
   clone.style.minHeight = "0";
   clone.style.margin = "0";
   clone.style.boxShadow = "none";
-  // html2canvas handles grid/aspect-ratio poorly: lay photos out with
-  // explicit flex + fixed image heights so before/after and captions render.
+  // html2canvas handles grid/aspect-ratio (and figure/figcaption on iOS)
+  // poorly: convert figures/captions to plain divs with explicit layout
+  // so before/after labels and comments always render in the PDF.
+  clone.querySelectorAll("figcaption").forEach(c=>{
+    const d = document.createElement("div");
+    d.innerHTML = c.innerHTML;
+    d.className = "pdfcap";
+    c.replaceWith(d);
+  });
+  clone.querySelectorAll("figure").forEach(f=>{
+    const d = document.createElement("div");
+    d.className = "pdffig";
+    while(f.firstChild) d.appendChild(f.firstChild);
+    f.replaceWith(d);
+  });
   clone.querySelectorAll(".ba-pair, .phlist").forEach(g=>{
     g.style.display = "flex"; g.style.flexWrap = "wrap"; g.style.gap = "12px";
   });
-  clone.querySelectorAll("figure").forEach(f=>{
+  clone.querySelectorAll(".pdffig").forEach(f=>{
     f.style.display = "block";
     f.style.width = "calc(50% - 6px)"; f.style.margin = "0";
     f.style.overflow = "visible";
   });
-  clone.querySelectorAll("figure img").forEach(img=>{
+  clone.querySelectorAll(".pdffig img").forEach(img=>{
     img.style.display = "block"; img.style.width = "100%";
     img.style.height = "270px"; img.style.objectFit = "cover";
   });
-  clone.querySelectorAll("figcaption").forEach(c=>{
+  clone.querySelectorAll(".pdfcap").forEach(c=>{
     c.style.display = "block"; c.style.position = "static";
     c.style.height = "auto"; c.style.minHeight = "22px";
-    c.style.padding = "5px 2px"; c.style.fontSize = "15px";
-    c.style.color = "#111"; c.style.background = "#fff";
+    c.style.padding = "5px 4px"; c.style.fontSize = "15px";
+    c.style.color = "#111"; c.style.background = "#e8eef7";
     c.style.lineHeight = "1.5";
   });
   const holder = document.createElement("div");
